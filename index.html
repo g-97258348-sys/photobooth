@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Photobooth - Majlis Gemilang SEGORA | SK Randagong</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pelbagai Koleksi 55+ Google Fonts (Kaligrafi, Tulisan Tangan, Serif & Moden) -->
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Allura&family=Amatic+SC:wght@700&family=Anton&family=Architects+Daughter&family=Arizonia&family=Bad+Script&family=Bebas+Neue&family=Berkshire+Swash&family=Bree+Serif&family=Caveat:wght@700&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@700;800;900&family=Comfortaa:wght@700&family=Cookie&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Courgette&family=Crimson+Text:wght@700&family=Dancing+Script:wght@700&family=DM+Serif+Display&family=Fredoka:wght@700&family=Gloria+Hallelujah&family=Great+Vibes&family=Homemade+Apple&family=Indie+Flower&family=Inter:wght@400;500;600;700;800&family=Josefin+Sans:wght@700&family=Kaushan+Script&family=Leckerli+One&family=Libre+Baskerville:wght@700&family=Lobster&family=Lobster+Two:ital,wght@0,700;1,700&family=Lora:wght@700&family=Marck+Script&family=Merriweather:wght@700;900&family=Montserrat:wght@700;800;900&family=Mr+Dafoe&family=Nothing+You+Could+Do&family=Oswald:wght@700&family=Pacifico&family=Parisienne&family=Patrick+Hand&family=Permanent+Marker&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Poppins:wght@700;800&family=Righteous&family=Rochester&family=Rouge+Script&family=Sacramento&family=Satisfy&family=Shadows+Into+Light&family=Tangerine:wght@700&family=Yellowtail&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- MediaPipe Selfie Segmentation untuk Pembuangan Latar Belakang AI -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+    
+    <!-- PWA Manifest Inline Setup -->
+    <link rel="manifest" id="pwa-manifest">
+    <meta name="theme-color" content="#0f172a" id="meta-theme-color">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overscroll-behavior-y: contain;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        /* Benarkan pemilihan teks pada kotak input di semua peranti */
+        input, select, textarea {
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+        .font-handwriting {
+            font-family: 'Great Vibes', cursive;
+        }
+        @keyframes cameraFlash {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        .flash-active {
+            animation: cameraFlash 0.45s ease-out forwards;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            cursor: pointer;
+            margin-top: -8px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.4);
+            border-radius: 999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col transition-colors duration-300" id="app-body">
+
+    <!-- ==========================================
+         KONFIGURASI GOOGLE DRIVE
+         ========================================== -->
+    <script>
+        const APP_CONFIG = {
+            GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycby-Fk0DrrVw8JovdxrR_zpjwU2dFE5auJIkbJOcZH4FW43KRQI3woF2scMqN9-wNQLK0Q/exec",
+            EVENT_HASHTAG: "#MajlisGemilangSEGORA2026 #SKRandagong #Ranau"
+        };
+    </script>
+
+    <!-- Lapisan Kesan Kilat (Flash) -->
+    <div id="flash-overlay" class="fixed inset-0 bg-white pointer-events-none opacity-0 z-50"></div>
+
+    <!-- ==========================================
+         SKRIN 1: LAMAN UTAMA (HOME)
+         ========================================== -->
+    <main id="screen-home" class="flex-1 flex flex-col items-center justify-between p-4 sm:p-6 max-w-lg mx-auto w-full space-y-5">
+        <!-- Kad Tajuk & Ruang Logo Sekolah (Kosong untuk Dimuat Naik Bila Perlu) -->
+        <div class="text-center space-y-3 pt-2">
+            <div class="relative inline-flex flex-col items-center gap-2">
+                <img id="home-school-logo" src="" alt="Logo Sekolah" class="hidden w-32 h-32 mx-auto object-contain transition-all drop-shadow-md">
+                <button id="home-logo-placeholder" onclick="document.getElementById('school-logo-input').click()" class="w-28 h-28 mx-auto rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50/70 hover:bg-amber-100/80 flex flex-col items-center justify-center gap-1 text-amber-800 transition-all active:scale-95">
+                    <span class="text-2xl">🏛️</span>
+                    <span class="text-[11px] font-bold leading-tight px-2">Ruang Logo<br>(Ketik Upload)</span>
+                </button>
+                <div class="flex items-center justify-center gap-2">
+                    <button onclick="document.getElementById('school-logo-input').click()" class="px-3.5 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold shadow-sm flex items-center gap-1.5 active:scale-95 transition">
+                        <span>📎</span> <span>Attach Logo Sekolah</span>
+                    </button>
+                    <button id="btn-reset-logo" onclick="resetDefaultSchoolLogo()" class="hidden px-2.5 py-1.5 rounded-full bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold active:scale-95 transition" title="Kosongkan Semula Logo">
+                        ✕ Kosongkan
+                    </button>
+                </div>
+                <input type="file" id="school-logo-input" accept="image/*" class="hidden" onchange="handleSchoolLogoUpload(event)">
+            </div>
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-amber-600" id="theme-subtitle">Photobooth Rasmi</p>
+                <h1 id="home-event-title-display" class="text-4xl sm:text-5xl text-slate-900 leading-tight mt-1 px-2" style="font-family: 'Great Vibes', cursive;">
+                    Majlis Gemilang SEGORA
+                </h1>
+                <p id="home-school-name-display" class="text-sm font-bold text-slate-600 mt-1">SK Randagong, Ranau</p>
+            </div>
+        </div>
+
+        <!-- Tetapan Tajuk Photobooth, Nama Sekolah & 55 Pilihan Jenis Tulisan (Drop-Down) -->
+        <div class="w-full bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Tajuk & Tipografi</span>
+                <span class="text-xs font-semibold text-amber-700">55 Jenis Tulisan</span>
+            </div>
+            <div class="space-y-2.5">
+                <div>
+                    <label for="event-title-input" class="block text-xs font-bold text-slate-700 mb-1">Taip / Ubah Tajuk Photobooth:</label>
+                    <input type="text" id="event-title-input" value="Majlis Gemilang SEGORA" oninput="updateEventTitle(this.value)" placeholder="Taip nama majlis di sini..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-amber-500 bg-slate-50">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="school-name-input" class="block text-xs font-bold text-slate-700">Nama Sekolah / Organisasi (Kosongkan jika tidak perlu):</label>
+                        <button type="button" onclick="clearSchoolName()" class="text-[11px] font-bold text-red-600 hover:text-red-700">✕ Buang Nama</button>
+                    </div>
+                    <input type="text" id="school-name-input" value="SK Randagong, Ranau" oninput="updateSchoolName(this.value)" placeholder="Biarkan kosong jika tidak perlu..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-amber-500 bg-slate-50">
+                </div>
+                <div>
+                    <label for="font-family-select" class="block text-xs font-bold text-slate-700 mb-1">Pilih Jenis Tulisan Tajuk (Drop-Down):</label>
+                    <select id="font-family-select" onchange="updateEventFont(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-amber-500 bg-slate-50">
+                        <!-- Dijana oleh JS (55 Jenis Tulisan) -->
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Langkah 1: Pilih Warna Tema (20 Pilihan) -->
+        <div class="w-full bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Langkah 1 (20 Warna)</span>
+                <span class="text-xs font-semibold text-amber-700" id="selected-color-label">Tema: Navy Blue & Gold</span>
+            </div>
+            <h2 class="text-base font-bold text-slate-800">Pilih Warna Tema Eksklusif</h2>
+            <div id="theme-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-44 overflow-y-auto pr-1">
+                <!-- Dijana secara dinamik oleh JS (20 Warna Tema) -->
+            </div>
+        </div>
+
+        <!-- Langkah 2: Pilih Reka Bentuk Bingkai (22+ Pilihan) -->
+        <div class="w-full bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Langkah 2 (22+ Bingkai)</span>
+                <span class="text-xs font-semibold text-slate-500" id="selected-frame-label">Bingkai: Etnik Kadazan-Dusun</span>
+            </div>
+            <h2 class="text-base font-bold text-slate-800">Pilih Reka Bentuk Bingkai Moden</h2>
+            <div id="frame-style-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-44 overflow-y-auto pr-1">
+                <!-- Dijana secara dinamik oleh JS (22 Pilihan Bingkai) -->
+            </div>
+        </div>
+
+        <!-- Langkah 3: Pilih Orientasi & Pelbagai Saiz Media / Cetakan (Drop-Down) -->
+        <div class="w-full bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Langkah 3</span>
+                <span class="text-xs font-semibold text-amber-700" id="selected-size-badge">Potret 9:16 (2160×3840)</span>
+            </div>
+            <h2 class="text-base font-bold text-slate-800">Pilih Saiz Paparan (Media & Cetakan)</h2>
+            <div class="space-y-3">
+                <div>
+                    <label for="paper-size-select" class="block text-xs font-bold text-slate-700 mb-1">Pilih Dimensi Potret atau Landskap (Drop-Down):</label>
+                    <select id="paper-size-select" onchange="updatePaperSize(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-amber-500 bg-slate-50">
+                        <optgroup label="📱 BAHAGIAN POTRET (MENEGAK)">
+                            <option value="potret_9_16" selected>Potret: Skrin Penuh Telefon / TikTok / Reels (9:16)</option>
+                            <option value="potret_4_5">Potret: Instagram / Media Sosial (4:5)</option>
+                            <option value="potret_4r">Potret: Cetakan Foto 4R (4×6 inci)</option>
+                            <option value="potret_5r">Potret: Cetakan Foto 5R (5×7 inci)</option>
+                            <option value="potret_8r">Potret: Cetakan Bingkai 8R (8×10 inci)</option>
+                            <option value="potret_a4">Potret: Kertas Cetakan A4 (210×297 mm)</option>
+                            <option value="potret_poster">Potret: Poster / Gegantung Bunting (2:3)</option>
+                        </optgroup>
+                        <optgroup label="🖼️ BAHAGIAN LANDSKAP (MELINTANG)">
+                            <option value="landskap_16_9">Landskap: Skrin Penuh HD / TV / YouTube (16:9)</option>
+                            <option value="landskap_4r">Landskap: Cetakan Foto 4R Melintang (6×4 inci)</option>
+                            <option value="landskap_5r">Landskap: Cetakan Foto 5R Melintang (7×5 inci)</option>
+                            <option value="landskap_8r">Landskap: Cetakan Bingkai 8R Melintang (10×8 inci)</option>
+                            <option value="landskap_a4">Landskap: Kertas Cetakan A4 Melintang (297×210 mm)</option>
+                            <option value="landskap_banner">Landskap: Banner / Sepanduk Lebar (21:9)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <button onclick="startCamera()" class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-400 border border-amber-400/50 font-bold text-base shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+                    <span>📸</span> <span>Buka Kamera Dengan Saiz Ini</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==========================================
+         SKRIN 2: KAMERA & EDITOR LANGSUNG
+         ========================================== -->
+    <section id="screen-camera" class="hidden flex-1 flex flex-col bg-slate-950 text-white overflow-hidden">
+        
+        <!-- Bar Kawalan Atas Kamera -->
+        <div class="px-4 py-3 flex items-center justify-between bg-slate-900/90 border-b border-white/10">
+            <button onclick="goHome()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5">
+                ← Kembali
+            </button>
+            <div class="text-center">
+                <span id="cam-mode-badge" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-slate-900 text-amber-400 border border-amber-400/50">
+                    Navy Gold • Potret
+                </span>
+            </div>
+            <button onclick="toggleMirror()" id="btn-mirror" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1" title="Cerminkan Kamera">
+                🪞 Cermin
+            </button>
+        </div>
+        <!-- Bar Ubah Tajuk, Nama Sekolah & Jenis Tulisan Pantas Semasa Di Kamera -->
+        <div class="px-3 py-2 bg-slate-900/95 border-b border-white/10 grid grid-cols-12 gap-1.5 items-center">
+            <input type="text" id="cam-title-input" value="Majlis Gemilang SEGORA" oninput="updateEventTitle(this.value)" placeholder="Tajuk..." class="col-span-4 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
+            <input type="text" id="cam-school-input" value="SK Randagong, Ranau" oninput="updateSchoolName(this.value)" placeholder="Nama sekolah (kosong=buang)" class="col-span-4 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
+            <select id="cam-font-select" onchange="updateEventFont(this.value)" class="col-span-4 px-2 py-1.5 rounded-xl bg-slate-800 border border-white/20 text-xs font-semibold text-amber-300 focus:outline-none focus:border-amber-400">
+                <!-- Dijana oleh JS (55 Jenis Tulisan) -->
+            </select>
+        </div>
+
+        <!-- Ruang Pratonton Kanvas Utama -->
+        <div class="flex-1 relative flex items-center justify-center p-2 overflow-hidden bg-black">
+            <div id="canvas-wrapper" class="relative shadow-2xl rounded-xl overflow-hidden flex items-center justify-center max-h-full max-w-full">
+                <video id="camera-video" autoplay playsinline muted class="hidden"></video>
+                <canvas id="preview-canvas" class="block max-h-[58vh] max-w-full w-auto h-auto object-contain touch-none"></canvas>
+                
+                <!-- Petunjuk Status AI Studio Perpustakaan -->
+                <div id="ai-bg-badge" class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md text-amber-300 border border-amber-400/50 text-[10px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="ai-bg-status-text">Perpustakaan 3D 8K Aktif</span>
+                </div>
+
+                <!-- Paparan Kiraan Detik (3, 2, 1) -->
+                <div id="countdown-overlay" class="hidden absolute inset-0 bg-black/40 backdrop-blur-[2px] flex flex-col items-center justify-center pointer-events-none">
+                    <span id="countdown-number" class="text-8xl font-extrabold text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.8)] animate-bounce">3</span>
+                    <span class="text-sm font-bold uppercase tracking-widest mt-2 bg-black/60 px-4 py-1 rounded-full">Sedia... Senyum! 😊</span>
+                </div>
+            </div>
+
+            <input type="file" id="gallery-input" accept="image/*" class="hidden" onchange="handleGalleryUpload(event)">
+        </div>
+
+        <!-- Bar Pelaras Zum & Kedudukan Badan (Crop / Pan / Zoom) -->
+        <div class="px-4 py-2 bg-slate-900/95 space-y-1.5 border-t border-white/10">
+            <div class="flex items-center gap-3">
+                <span class="text-[11px] font-medium text-slate-400 whitespace-nowrap">Badan Penuh</span>
+                <input type="range" id="zoom-slider" min="0.40" max="1.6" step="0.01" value="0.72" class="flex-1" oninput="updateZoom(this.value)">
+                <span class="text-[11px] font-medium text-slate-400 whitespace-nowrap">Zum Dekat</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-slate-400">
+                <span>💡 Seret gambar dengan jari untuk laras kedudukan badan (Crop)</span>
+                <button onclick="resetSubjectPosition()" class="text-amber-400 font-semibold underline">Set Semula Posisi</button>
+            </div>
+        </div>
+
+        <!-- Tab Pilihan Mod Latar, Penapis (24+) & Pelekat (30+) -->
+        <div class="bg-slate-900 px-3 py-2 border-t border-white/10 space-y-2">
+            <!-- Pilihan Latar Belakang 3D UltraHDR 8K -->
+            <div id="bg-selector-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 border-b border-white/5">
+                <span class="text-[11px] font-bold text-amber-400 uppercase px-1 sticky left-0 bg-slate-900">Latar 3D:</span>
+                <!-- Dijana oleh JS -->
+            </div>
+
+            <!-- 24+ Pilihan Penapis Warna -->
+            <div id="filter-selector-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 border-b border-white/5">
+                <span class="text-[11px] font-bold text-amber-400 uppercase px-1 sticky left-0 bg-slate-900">Penapis:</span>
+                <!-- Dijana oleh JS -->
+            </div>
+
+            <!-- 30+ Pilihan Pelekat Graduasi & Sabah -->
+            <div id="sticker-selector-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <span class="text-[11px] font-bold text-amber-400 uppercase px-1 sticky left-0 bg-slate-900">Pelekat:</span>
+                <!-- Dijana oleh JS -->
+                <button onclick="clearStickers()" id="btn-clear-stickers" class="hidden px-2.5 py-1 rounded-xl bg-red-500/20 text-red-300 text-xs font-semibold whitespace-nowrap">Padam Semua</button>
+            </div>
+        </div>
+
+        <!-- Bar Butang Utama Kamera (Bawah) -->
+        <div class="bg-slate-950 px-6 py-4 flex items-center justify-between max-w-md mx-auto w-full">
+            <button onclick="document.getElementById('gallery-input').click()" class="flex flex-col items-center gap-1 text-slate-300 hover:text-white active:scale-95 transition">
+                <div class="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center text-xl">🖼️</div>
+                <span class="text-[11px] font-medium">Galeri</span>
+            </button>
+
+            <button onclick="triggerCapture()" id="btn-shutter" class="w-18 h-18 p-1 rounded-full border-4 border-amber-400 flex items-center justify-center active:scale-90 transition shadow-lg">
+                <div id="shutter-inner" class="w-14 h-14 rounded-full bg-slate-900 border-2 border-amber-300 transition-colors"></div>
+            </button>
+
+            <button onclick="switchCamera()" class="flex flex-col items-center gap-1 text-slate-300 hover:text-white active:scale-95 transition">
+                <div class="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center text-xl">🔄</div>
+                <span class="text-[11px] font-medium">Tukar</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SKRIN 3: KEPUTUSAN & MUAT TURUN (RESULT)
+         ========================================== -->
+    <section id="screen-result" class="hidden flex-1 flex flex-col items-center justify-between p-4 max-w-lg mx-auto w-full space-y-4">
+        
+        <div class="text-center">
+            <h2 class="text-xl font-extrabold text-slate-900">Gambar UHD Anda Sudah Sedia! 🎉</h2>
+            <p class="text-xs text-slate-500 mt-0.5" id="result-filename-display">SEGORA2026_potret.jpg</p>
+        </div>
+
+        <div class="flex-1 flex items-center justify-center w-full overflow-hidden">
+            <img id="final-result-image" src="" alt="Hasil Photobooth" class="max-h-[58vh] w-auto rounded-2xl shadow-xl border-4 border-amber-400 object-contain">
+        </div>
+
+        <div id="ios-save-hint" class="hidden w-full bg-blue-50 border border-blue-200 rounded-2xl p-3 text-xs text-blue-900 text-center">
+            📱 <strong>Tip iPhone:</strong> Selepas menekan butang di bawah, skrol ke bawah sedikit dan pilih <strong>"Save Image" (Simpan Imej)</strong> untuk masuk terus ke galeri <em>Photos</em>.
+        </div>
+
+        <div class="w-full space-y-2.5 pb-2">
+            <!-- Pilihan Format Muat Turun & Satu Butang Download Utama -->
+            <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+                <label for="export-format-select" class="block text-xs font-bold text-slate-700">Pilih Format Fail Muat Turun:</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <select id="export-format-select" onchange="updateExportFormatLabel()" class="px-3.5 py-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 bg-slate-50 focus:outline-none focus:border-amber-500">
+                        <option value="jpg" selected>🖼️ Gambar JPG (Standard UHD)</option>
+                        <option value="png">✨ Gambar PNG (Kualiti Tanpa Mampatan)</option>
+                        <option value="pdf">📄 Dokumen PDF (Sedia Cetak)</option>
+                        <option value="doc">📝 Microsoft Word (.doc)</option>
+                        <option value="ppt">📊 Microsoft PowerPoint (.ppt)</option>
+                    </select>
+                    <button onclick="downloadSelectedFormat()" id="btn-download-main" class="flex-1 py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 border border-amber-400/50 font-bold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+                        <span>⬇️</span> <span id="btn-download-label">Muat Turun Hasil (JPG)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="shareToWhatsApp()" class="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow flex items-center justify-center gap-1.5 active:scale-95 transition">
+                    <span>💬</span> Kongsi
+                </button>
+                <button onclick="retakePhoto()" class="py-3 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm flex items-center justify-center gap-1.5 active:scale-95 transition">
+                    <span>🔄</span> Ambil Semula
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kotak Notifikasi Toast -->
+    <div id="toast-box" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-amber-300 border border-amber-400/40 text-xs font-semibold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 z-50 whitespace-nowrap"></div>
+
+    <!-- ==========================================
+         LOGIK UTAMA APLIKASI (JAVASCRIPT)
+         ========================================== -->
+    <script>
+        // ==========================================
+        // KESERASIAN PELAYAR LAMA (POLYFILL ROUNDRECT) & ANTI-CRASH
+        // ==========================================
+        if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+                if (typeof r === 'number') r = { tl: r, tr: r, br: r, bl: r };
+                else r = Object.assign({ tl: 0, tr: 0, br: 0, bl: 0 }, r);
+                this.beginPath();
+                this.moveTo(x + r.tl, y);
+                this.lineTo(x + w - r.tr, y);
+                this.quadraticCurveTo(x + w, y, x + w, y + r.tr);
+                this.lineTo(x + w, y + h - r.br);
+                this.quadraticCurveTo(x + w, y + h, x + w - r.br, y + h);
+                this.lineTo(x + r.bl, y + h);
+                this.quadraticCurveTo(x, y + h, x, y + h - r.bl);
+                this.lineTo(x, y + r.tl);
+                this.quadraticCurveTo(x, y, x + r.tl, y);
+                this.closePath();
+                return this;
+            };
+        }
+
+        // ==========================================
+        // KOLEKSI 20 WARNA TEMA, 22 BINGKAI, LATAR 3D, 24 PENAPIS & 30 PELEKAT
+        // ==========================================
+        const PAPER_SIZES = {
+            potret_9_16:   { id: 'potret_9_16',   orientation: 'potret',   label: 'Potret 9:16 Skrin Penuh', w: 2160, h: 3840 },
+            potret_4_5:    { id: 'potret_4_5',    orientation: 'potret',   label: 'Potret 4:5 Instagram',    w: 2160, h: 2700 },
+            potret_4r:     { id: 'potret_4r',     orientation: 'potret',   label: 'Potret Cetakan 4R',       w: 2400, h: 3600 },
+            potret_5r:     { id: 'potret_5r',     orientation: 'potret',   label: 'Potret Cetakan 5R',       w: 2500, h: 3500 },
+            potret_8r:     { id: 'potret_8r',     orientation: 'potret',   label: 'Potret Bingkai 8R',       w: 2400, h: 3000 },
+            potret_a4:     { id: 'potret_a4',     orientation: 'potret',   label: 'Potret Kertas A4',        w: 2480, h: 3508 },
+            potret_poster: { id: 'potret_poster', orientation: 'potret',   label: 'Potret Poster / Bunting', w: 2400, h: 3600 },
+            landskap_16_9:   { id: 'landskap_16_9',   orientation: 'landskap', label: 'Landskap 16:9 Skrin HD',  w: 3840, h: 2160 },
+            landskap_4r:     { id: 'landskap_4r',     orientation: 'landskap', label: 'Landskap Cetakan 4R',     w: 3600, h: 2400 },
+            landskap_5r:     { id: 'landskap_5r',     orientation: 'landskap', label: 'Landskap Cetakan 5R',     w: 3500, h: 2500 },
+            landskap_8r:     { id: 'landskap_8r',     orientation: 'landskap', label: 'Landskap Bingkai 8R',     w: 3000, h: 2400 },
+            landskap_a4:     { id: 'landskap_a4',     orientation: 'landskap', label: 'Landskap Kertas A4',      w: 3508, h: 2480 },
+            landskap_banner: { id: 'landskap_banner', orientation: 'landskap', label: 'Landskap Banner 21:9',    w: 3780, h: 1620 }
+        };
+
+        const THEME_PALETTES = [
+            { id: 'navy', name: 'Navy & Gold', c1: '#081226', c2: '#153b8a', c3: '#065f46', accent: '#fde047', dot: 'from-slate-900 via-blue-900 to-amber-400' },
+            { id: 'emerald', name: 'Emerald & Gold', c1: '#032b20', c2: '#057a55', c3: '#1d4ed8', accent: '#fde047', dot: 'from-emerald-950 via-emerald-600 to-amber-400' },
+            { id: 'purple', name: 'Royal Purple', c1: '#1e1b4b', c2: '#581c87', c3: '#86198f', accent: '#fef08a', dot: 'from-indigo-950 via-purple-800 to-amber-300' },
+            { id: 'crimson', name: 'Crimson Ruby', c1: '#2a0808', c2: '#991b1b', c3: '#b45309', accent: '#fde047', dot: 'from-red-950 via-red-700 to-amber-400' },
+            { id: 'teal', name: 'Teal Turquoise', c1: '#042f2e', c2: '#0f766e', c3: '#0369a1', accent: '#fef9c3', dot: 'from-teal-950 via-teal-600 to-cyan-300' },
+            { id: 'sunset', name: 'Sunset Kinabalu', c1: '#271005', c2: '#c2410c', c3: '#b91c1c', accent: '#fef08a', dot: 'from-orange-950 via-orange-600 to-yellow-300' },
+            { id: 'rosegold', name: 'Rose Gold', c1: '#2e101c', c2: '#9d174d', c3: '#b45309', accent: '#fed7aa', dot: 'from-pink-950 via-pink-700 to-amber-200' },
+            { id: 'sapphire', name: 'Sapphire Sky', c1: '#0c192c', c2: '#0284c7', c3: '#1e40af', accent: '#fde047', dot: 'from-sky-950 via-sky-600 to-amber-300' },
+            { id: 'forest', name: 'Borneo Forest', c1: '#052e16', c2: '#15803d', c3: '#3f6212', accent: '#fef08a', dot: 'from-green-950 via-green-700 to-lime-300' },
+            { id: 'maroon', name: 'Maroon Velvet', c1: '#2b0912', c2: '#881337', c3: '#4c1d95', accent: '#fde047', dot: 'from-rose-950 via-rose-800 to-amber-400' },
+            { id: 'indigo', name: 'Midnight Indigo', c1: '#090d26', c2: '#312e81', c3: '#4338ca', accent: '#fef9c3', dot: 'from-indigo-950 via-indigo-700 to-yellow-200' },
+            { id: 'amber', name: 'Golden Amber', c1: '#271704', c2: '#b45309', c3: '#92400e', accent: '#fef9c3', dot: 'from-amber-950 via-amber-600 to-yellow-200' },
+            { id: 'coral', name: 'Coral Fiesta', c1: '#2c0b0e', c2: '#e11d48', c3: '#ea580c', accent: '#fef08a', dot: 'from-rose-950 via-rose-500 to-amber-300' },
+            { id: 'jade', name: 'Jade Mint', c1: '#022c22', c2: '#047857', c3: '#0d9488', accent: '#fef9c3', dot: 'from-emerald-950 via-teal-600 to-amber-200' },
+            { id: 'bronze', name: 'Bronze Copper', c1: '#1c120c', c2: '#78350f', c3: '#9a3412', accent: '#fde68a', dot: 'from-stone-900 via-amber-800 to-amber-300' },
+            { id: 'obsidian', name: 'Obsidian Gold', c1: '#09090b', c2: '#18181b', c3: '#27272a', accent: '#facc15', dot: 'from-zinc-950 via-zinc-800 to-yellow-400' },
+            { id: 'azure', name: 'Ocean Azure', c1: '#082f49', c2: '#0369a1', c3: '#0e7490', accent: '#fef08a', dot: 'from-sky-950 via-cyan-700 to-yellow-300' },
+            { id: 'plum', name: 'Plum Orchid', c1: '#240b29', c2: '#701a75', c3: '#581c87', accent: '#fde047', dot: 'from-fuchsia-950 via-fuchsia-800 to-amber-300' },
+            { id: 'olive', name: 'Olive Heritage', c1: '#1a2e05', c2: '#4d7c0f', c3: '#365314', accent: '#fef9c3', dot: 'from-lime-950 via-lime-700 to-yellow-200' },
+            { id: 'magenta', name: 'Magenta Star', c1: '#2a0721', c2: '#be185d', c3: '#9d174d', accent: '#fef08a', dot: 'from-pink-950 via-pink-600 to-amber-300' }
+        ];
+
+        const FRAME_STYLES = [
+            { id: 'kadazan', name: 'Etnik Kadazan-Dusun', desc: 'Tenunan Linangkit' },
+            { id: 'murut', name: 'Etnik Murut Pua', desc: 'Ukiran Pahlawan' },
+            { id: 'rungus', name: 'Manik Pinakol Rungus', desc: 'Corak Manik Tradisi' },
+            { id: 'kinabalu', name: 'Puncak Kinabalu', desc: 'Siluet Gunung Emas' },
+            { id: 'rafflesia', name: 'Rafflesia Borneo', desc: 'Flora Eksotik Sabah' },
+            { id: 'royal_crest', name: 'Mahkota Diraja', desc: 'Bingkai Istana Emas' },
+            { id: 'crystal', name: 'Kristal Berlian', desc: 'Potongan Geometrik' },
+            { id: 'grad_classic', name: 'Graduasi Klasik', desc: 'Garisan Emas Berkembar' },
+            { id: 'songket', name: 'Songket Tenun', desc: 'Motif Bunga Tabur' },
+            { id: 'bamboo', name: 'Bambu & Rotan', desc: 'Anyaman Tradisional' },
+            { id: 'starlight', name: 'Bintang Gemilang', desc: 'Kilauan Cahaya Malam' },
+            { id: 'ribbon', name: 'Ribon Kecemerlangan', desc: 'Lipatan Reben Mewah' },
+            { id: 'mosaic', name: 'Mozek Moden', desc: 'Kaca Warna-Warni' },
+            { id: 'floral_gold', name: 'Flora Emas', desc: 'Sulaman Daun Emas' },
+            { id: 'shield', name: 'Perisai Wira', desc: 'Rekaan Teguh Moden' },
+            { id: 'wave', name: 'Alunan Lautan', desc: 'Ombak Biru Sabah' },
+            { id: 'sunburst', name: 'Sinaran Mentari', desc: 'Pancaran Cahaya Pagi' },
+            { id: 'artdeco', name: 'Art Deco 2026', desc: 'Garisan Simetri Mewah' },
+            { id: 'minimal_gold', name: 'Minimalis Emas', desc: 'Kemas & Kontemporari' },
+            { id: 'tropical', name: 'Taman Tropika', desc: 'Dedaunan Hutan Hujan' },
+            { id: 'gong', name: 'Gong & Sompoton', desc: 'Warisan Muzik Sabah' },
+            { id: 'tri_ethnic', name: 'Gabungan 3 Etnik', desc: 'KDMR Lengkap' }
+        ];
+
+        const STUDIO_BACKGROUNDS = [
+            { id: 'library', name: '📚 Perpustakaan 3D', label: 'Perpustakaan 3D 8K' },
+            { id: 'graduation', name: '🎓 Majlis Graduasi', label: 'Dewan Graduasi 3D' },
+            { id: 'waterfall', name: '🏞️ Air Terjun', label: 'Air Terjun Tropika 3D' },
+            { id: 'paddy', name: '🌾 Sawah Padi', label: 'Sawah Padi Ranau 3D' },
+            { id: 'ocean', name: '🏖️ Tepi Lautan', label: 'Pantai & Lautan Biru 3D' },
+            { id: 'planet', name: '🪐 Planet & Angkasa', label: 'Kosmos & Planet 3D' },
+            { id: 'wildlife', name: '🦧 Hidupan Liar', label: 'Rimba Borneo 3D' },
+            { id: 'food_fruit', name: '🍉 Makanan & Buah', label: 'Jamuan Buah Tempatan 3D' },
+            { id: 'real', name: '📷 Kamera Asal', label: 'Kamera Asal UHD' }
+        ];
+
+        const PHOTO_FILTERS = [
+            { name: 'UHD Crystal', css: 'none' },
+            { name: '✨ Berseri', css: 'brightness(1.12) contrast(1.06) saturate(1.15)' },
+            { name: '🌟 Kulit Halus', css: 'brightness(1.15) contrast(0.98) saturate(1.08)' },
+            { name: '☀️ Cahaya Emas', css: 'sepia(0.18) brightness(1.10) saturate(1.25)' },
+            { name: '💎 Tajam HDR', css: 'contrast(1.22) saturate(1.20) brightness(1.04)' },
+            { name: '🌸 Pastel Lembut', css: 'brightness(1.14) contrast(0.94) saturate(0.90)' },
+            { name: '🌊 Sejuk Biru', css: 'hue-rotate(185deg) saturate(0.85) brightness(1.06)' },
+            { name: '🌅 Senja Hangat', css: 'sepia(0.25) hue-rotate(-12deg) saturate(1.30)' },
+            { name: '📜 Klasik Sepia', css: 'sepia(0.45) contrast(1.08) brightness(1.04)' },
+            { name: '🎬 Hitam Putih', css: 'grayscale(1) contrast(1.18)' },
+            { name: '🎞️ Noir Dramatik', css: 'grayscale(1) contrast(1.45) brightness(0.95)' },
+            { name: '🌿 Segar Alam', css: 'hue-rotate(25deg) saturate(1.25) brightness(1.05)' },
+            { name: '👑 Diraja Mewah', css: 'contrast(1.15) saturate(1.35) brightness(1.02)' },
+            { name: '🍬 Manis Vivid', css: 'saturate(1.45) contrast(1.10) brightness(1.05)' },
+            { name: '❄️ Kristal Sejuk', css: 'brightness(1.12) contrast(1.08) saturate(0.82)' },
+            { name: '📸 Filem Kodak', css: 'sepia(0.15) contrast(1.14) saturate(1.18)' },
+            { name: '🎞️ Retro 90-an', css: 'sepia(0.28) contrast(0.95) brightness(1.08)' },
+            { name: '💜 Ungu Fantasi', css: 'hue-rotate(270deg) saturate(1.15) brightness(1.05)' },
+            { name: '🌴 Tropika Cerah', css: 'brightness(1.14) saturate(1.32) contrast(1.05)' },
+            { name: '🕯️ Cahaya Lilin', css: 'sepia(0.32) brightness(1.02) contrast(1.12)' },
+            { name: '🌈 Warna Terang', css: 'saturate(1.60) brightness(1.06)' },
+            { name: '🏛️ Muzium Antik', css: 'sepia(0.65) contrast(1.15) brightness(0.96)' },
+            { name: '✨ Kilau Studio', css: 'brightness(1.18) contrast(1.10) saturate(1.10)' },
+            { name: '🌙 Malam Sinematik', css: 'brightness(0.96) contrast(1.25) saturate(1.12)' }
+        ];
+
+        const STICKER_LIST = [
+            '🎓', '🏆', '📜', '🥇', '🏅', '👑', '🌟', '✨', '🎉', '🎊',
+            '💐', '🌹', '🌺', '🕶️', '🎀', '🎈', '📸', '💖', '👍', '👏',
+            '📚', '✏️', '🎨', '🎵', '🏔️', '🌴', '🦋', '🍍', '🍉', '🥳'
+        ];
+
+        const FONT_OPTIONS = [
+            { name: 'Great Vibes (Kaligrafi Tulisan Tangan)', family: "'Great Vibes', cursive" },
+            { name: 'Dancing Script (Tulisan Tangan Lembut)', family: "'Dancing Script', cursive" },
+            { name: 'Alex Brush (Kaligrafi Mewah)', family: "'Alex Brush', cursive" },
+            { name: 'Allura (Tulisan Berangkai Elegan)', family: "'Allura', cursive" },
+            { name: 'Parisienne (Kaligrafi Klasik)', family: "'Parisienne', cursive" },
+            { name: 'Pinyon Script (Kaligrafi Diraja)', family: "'Pinyon Script', cursive" },
+            { name: 'Sacramento (Tulisan Tangan Halus)', family: "'Sacramento', cursive" },
+            { name: 'Satisfy (Tulisan Tangan Santai)', family: "'Satisfy', cursive" },
+            { name: 'Kaushan Script (Berus Kaligrafi)', family: "'Kaushan Script', cursive" },
+            { name: 'Courgette (Tulisan Tangan Bulat)', family: "'Courgette', cursive" },
+            { name: 'Cookie (Tulisan Tangan Manis)', family: "'Cookie', cursive" },
+            { name: 'Lobster (Tebal Berangkai)', family: "'Lobster', cursive" },
+            { name: 'Lobster Two (Berangkai Klasik)', family: "'Lobster Two', cursive" },
+            { name: 'Pacifico (Tulisan Tangan Moden)', family: "'Pacifico', cursive" },
+            { name: 'Yellowtail (Berus Retro)', family: "'Yellowtail', cursive" },
+            { name: 'Rochester (Kaligrafi Vintage)', family: "'Rochester', cursive" },
+            { name: 'Rouge Script (Kaligrafi Seni)', family: "'Rouge Script', cursive" },
+            { name: 'Tangerine (Kaligrafi Tinggi)', family: "'Tangerine', cursive" },
+            { name: 'Marck Script (Tulisan Pen)', family: "'Marck Script', cursive" },
+            { name: 'Bad Script (Tulisan Tangan Asli)', family: "'Bad Script', cursive" },
+            { name: 'Caveat (Tulisan Nota Tangan)', family: "'Caveat', cursive" },
+            { name: 'Patrick Hand (Tulisan Tangan Kemas)', family: "'Patrick Hand', cursive" },
+            { name: 'Indie Flower (Tulisan Tangan Ceria)', family: "'Indie Flower', cursive" },
+            { name: 'Shadows Into Light (Tulisan Tangan)', family: "'Shadows Into Light', cursive" },
+            { name: 'Architects Daughter (Tulisan Pelajar)', family: "'Architects Daughter', cursive" },
+            { name: 'Amatic SC (Tulisan Tangan Tinggi)', family: "'Amatic SC', cursive" },
+            { name: 'Gloria Hallelujah (Tulisan Kreatif)', family: "'Gloria Hallelujah', cursive" },
+            { name: 'Homemade Apple (Tulisan Pena)', family: "'Homemade Apple', cursive" },
+            { name: 'Nothing You Could Do (Tulisan Bebas)', family: "'Nothing You Could Do', cursive" },
+            { name: 'Arizonia (Kaligrafi Berus)', family: "'Arizonia', cursive" },
+            { name: 'Mr Dafoe (Kaligrafi Berani)', family: "'Mr Dafoe', cursive" },
+            { name: 'Leckerli One (Berus Tebal)', family: "'Leckerli One', cursive" },
+            { name: 'Berkshire Swash (Klasik Berhias)', family: "'Berkshire Swash', cursive" },
+            { name: 'Permanent Marker (Pen Marker)', family: "'Permanent Marker', cursive" },
+            { name: 'Cinzel (Ukiran Klasik Rasmi)', family: "'Cinzel', serif" },
+            { name: 'Cinzel Decorative (Ukiran Diraja)', family: "'Cinzel Decorative', serif" },
+            { name: 'Playfair Display (Serif Majalah Mewah)', family: "'Playfair Display', serif" },
+            { name: 'Cormorant Garamond (Serif Elegan)', family: "'Cormorant Garamond', serif" },
+            { name: 'DM Serif Display (Serif Tajuk Besar)', family: "'DM Serif Display', serif" },
+            { name: 'Libre Baskerville (Serif Rasmi)', family: "'Libre Baskerville', serif" },
+            { name: 'Lora (Serif Moden)', family: "'Lora', serif" },
+            { name: 'Merriweather (Serif Jelas)', family: "'Merriweather', serif" },
+            { name: 'Crimson Text (Serif Tradisional)', family: "'Crimson Text', serif" },
+            { name: 'Bree Serif (Serif Mesra)', family: "'Bree Serif', serif" },
+            { name: 'Montserrat (Moden Geometrik)', family: "'Montserrat', sans-serif" },
+            { name: 'Poppins (Moden Bersih)', family: "'Poppins', sans-serif" },
+            { name: 'Inter (Moden Standard)', family: "'Inter', sans-serif" },
+            { name: 'Josefin Sans (Moden Bergaya)', family: "'Josefin Sans', sans-serif" },
+            { name: 'Comfortaa (Bulat Moden)', family: "'Comfortaa', sans-serif" },
+            { name: 'Fredoka (Bulat Ceria)', family: "'Fredoka', sans-serif" },
+            { name: 'Righteous (Futuristik Moden)', family: "'Righteous', sans-serif" },
+            { name: 'Bebas Neue (Poster Tinggi)', family: "'Bebas Neue', sans-serif" },
+            { name: 'Oswald (Tebal Padat)', family: "'Oswald', sans-serif" },
+            { name: 'Anton (Tajuk Utama Gagah)', family: "'Anton', sans-serif" },
+            { name: 'Georgia (Serif Klasik)', family: "Georgia, serif" }
+        ];
+
+        // 1. KEADAAN APLIKASI (STATE)
+        const savedSchoolName = localStorage.getItem('segora_school_name');
+        const state = {
+            eventTitle: localStorage.getItem('segora_event_title') || 'Majlis Gemilang SEGORA',
+            schoolName: savedSchoolName !== null ? savedSchoolName : 'SK Randagong, Ranau',
+            eventFont: localStorage.getItem('segora_event_font') || "'Great Vibes', cursive",
+            theme: localStorage.getItem('segora_theme') || 'navy',
+            frameStyle: localStorage.getItem('segora_frame_style') || 'kadazan',
+            sizeId: localStorage.getItem('segora_size_id') || 'potret_9_16',
+            orientation: 'potret',
+            facingMode: 'user',
+            isMirrored: true,
+            zoom: 0.72,
+            panX: 0,
+            panY: 0,
+            isDraggingSubject: false,
+            dragStartX: 0,
+            dragStartY: 0,
+            filter: 'none',
+            stickers: [],
+            draggingSticker: null,
+            stream: null,
+            usingGalleryImage: false,
+            galleryImageObj: null,
+            bgMode: 'library', // 'library', 'graduation', 'waterfall', 'paddy', 'ocean', 'planet', 'wildlife', 'food_fruit', 'real'
+            aiSegmenter: null,
+            aiReady: false,
+            latestMask: null,
+            bgCache: {},
+            lastCapturedBlob: null,
+            lastCapturedPngUrl: '',
+            lastCapturedJpgUrl: '',
+            lastCapturedBaseName: '',
+            lastCapturedFilename: '',
+            lastObjectUrl: null,
+            animFrameId: null,
+            lastAiRunTime: 0,
+            isUploadingQueue: false,
+            deferredInstallPrompt: null,
+            isIOS: (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !window.MSStream
+        };
+
+        // Hadkan cache memori bingkai & latar 3D supaya telefon tidak berat selepas puluhan kali tukar
+        function trimMemoryCache(cacheObj, maxItems = 4) {
+            const keys = Object.keys(cacheObj);
+            if (keys.length > maxItems) {
+                delete cacheObj[keys[0]];
+            }
+        }
+
+        const canvas = document.getElementById('preview-canvas');
+        const ctx = canvas.getContext('2d');
+        const videoEl = document.getElementById('camera-video');
+        
+        // Kanvas luar skrin untuk pemotongan subjek manusia AI yang licin & teliti
+        const personCanvas = document.createElement('canvas');
+        const personCtx = personCanvas.getContext('2d');
+        const maskCanvas = document.createElement('canvas');
+        const maskCtx = maskCanvas.getContext('2d');
+
+        // Aset Grafik & Koordinat Tingkap Lutsinar (Potret Skrin Penuh 9:16 & Landskap)
+        const assets = {
+            logo: new Image(),
+            defaultFrameCanvases: {},
+            windows: {
+                potret: { x: 0.085, y: 0.135, w: 0.83, h: 0.755 },
+                landskap: { x: 0.065, y: 0.175, w: 0.87, h: 0.695 }
+            }
+        };
+
+        // 2. PENJANA LOGO RASMI SK RANDAGONG RANAU (TEPAT MENGIKUT RUJUKAN, TIADA PERTINDIHAN TULISAN)
+        function generateDefaultLogoSVG() {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 440">
+                <defs>
+                    <clipPath id="shieldClip">
+                        <path d="M 55 12 L 365 12 L 365 268 L 210 342 L 55 268 Z"/>
+                    </clipPath>
+                </defs>
+                <!-- Bentuk Perisai Asal -->
+                <path d="M 55 12 L 365 12 L 365 268 L 210 342 L 55 268 Z" fill="#ffffff" stroke="#0f172a" stroke-width="5.5"/>
+                <g clip-path="url(#shieldClip)">
+                    <!-- Bahagian Atas Kuning & Pancaran Putih -->
+                    <rect x="55" y="12" width="310" height="126" fill="#f59e0b"/>
+                    <polygon points="210,128 55,12 55,48" fill="#ffffff"/>
+                    <polygon points="210,128 145,12 182,12" fill="#ffffff"/>
+                    <polygon points="210,128 238,12 275,12" fill="#ffffff"/>
+                    <polygon points="210,128 365,15 365,52" fill="#ffffff"/>
+                    <polygon points="210,128 55,105 55,138" fill="#ffffff"/>
+                    <polygon points="210,128 365,105 365,138" fill="#ffffff"/>
+                    <line x1="55" y1="138" x2="365" y2="138" stroke="#0f172a" stroke-width="4.5"/>
+                    <!-- Bahagian Tengah Hijau & Kuning -->
+                    <rect x="55" y="138" width="155" height="66" fill="#14532d"/>
+                    <rect x="210" y="138" width="155" height="66" fill="#f59e0b"/>
+                    <line x1="55" y1="204" x2="365" y2="204" stroke="#0f172a" stroke-width="4.5"/>
+                    <!-- Cincin Bertaut Kiri (Kuning & Putih) -->
+                    <circle cx="112" cy="171" r="22" fill="none" stroke="#0f172a" stroke-width="5.5"/>
+                    <circle cx="112" cy="171" r="22" fill="none" stroke="#facc15" stroke-width="3.8"/>
+                    <circle cx="137" cy="171" r="22" fill="none" stroke="#0f172a" stroke-width="5.5"/>
+                    <circle cx="137" cy="171" r="22" fill="none" stroke="#ffffff" stroke-width="3.8"/>
+                    <!-- Cincin Bertaut Kanan (Merah & Hijau) -->
+                    <circle cx="283" cy="171" r="22" fill="none" stroke="#0f172a" stroke-width="5.5"/>
+                    <circle cx="283" cy="171" r="22" fill="none" stroke="#e11d48" stroke-width="3.8"/>
+                    <circle cx="308" cy="171" r="22" fill="none" stroke="#0f172a" stroke-width="5.5"/>
+                    <circle cx="308" cy="171" r="22" fill="none" stroke="#15803d" stroke-width="3.8"/>
+                </g>
+                <!-- Skrol Sijil Kiri (Kedudukan dilaraskan supaya bebas dari tulisan bawah) -->
+                <g transform="translate(82, 214) rotate(-18) scale(0.84)">
+                    <path d="M 28 5 C 28 -8 45 -8 45 5" fill="none" stroke="#e11d48" stroke-width="5"/>
+                    <path d="M 45 5 C 58 -5 65 8 52 14" fill="none" stroke="#e11d48" stroke-width="5"/>
+                    <rect x="0" y="10" width="76" height="19" rx="7" fill="#ffffff" stroke="#0f172a" stroke-width="3.5"/>
+                    <ellipse cx="74" cy="19.5" rx="5" ry="9.5" fill="#ffffff" stroke="#0f172a" stroke-width="3.5"/>
+                </g>
+                <!-- Buku Terbuka Kanan (Kedudukan & saiz dilaraskan supaya 100% bebas dari tulisan bawah) -->
+                <g transform="translate(264, 207) scale(0.84)">
+                    <path d="M 4 18 Q 27 8 47 18 Q 67 8 90 18 L 85 52 Q 64 42 47 52 Q 30 42 9 52 Z" fill="#ffffff" stroke="#0f172a" stroke-width="3.5"/>
+                    <line x1="47" y1="18" x2="47" y2="52" stroke="#0f172a" stroke-width="2.5"/>
+                    <path d="M 14 26 Q 27 21 39 26 M 13 34 Q 27 29 39 34 M 12 42 Q 27 37 39 42" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+                    <path d="M 55 26 Q 67 21 80 26 M 55 34 Q 67 29 80 34 M 55 42 Q 67 37 80 42" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+                </g>
+                <!-- Api & Obor Tengah (Mata obor berhenti di y=300 supaya tulisan di bawah jelas) -->
+                <path d="M 155 126 C 142 102 150 78 170 74 C 166 54 184 40 200 48 C 202 26 215 16 223 34 C 240 23 254 44 247 63 C 267 65 275 92 260 126 Z" fill="#ef4444" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="154,124 210,124 210,298" fill="#0f172a"/>
+                <polygon points="210,124 266,124 210,298" fill="#ffffff" stroke="#0f172a" stroke-width="3.5"/>
+                <line x1="210" y1="144" x2="259" y2="144" stroke="#0f172a" stroke-width="3.5"/>
+                <line x1="210" y1="162" x2="252" y2="162" stroke="#0f172a" stroke-width="3.5"/>
+                <!-- Tulisan SK RANDAGONG RANAU (Jelas & Tidak Berlanggar dengan Buku/Skrol/Obor) -->
+                <text x="132" y="294" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#0f172a" text-anchor="middle" transform="rotate(24, 132, 294)">SK RANDAG</text>
+                <text x="288" y="294" font-family="Arial, sans-serif" font-weight="900" font-size="20" fill="#0f172a" text-anchor="middle" transform="rotate(-24, 288, 294)">ONG RANAU</text>
+                <!-- Riben Merah BERUSAHA BERBAKTI -->
+                <g>
+                    <polygon points="12,320 68,342 68,386 12,364 32,344" fill="#e11d48" stroke="#0f172a" stroke-width="3.5"/>
+                    <polygon points="408,320 352,342 352,386 408,364 388,344" fill="#e11d48" stroke="#0f172a" stroke-width="3.5"/>
+                    <polygon points="52,326 210,388 210,434 52,372" fill="#f43f5e" stroke="#0f172a" stroke-width="3.5"/>
+                    <polygon points="368,326 210,388 210,434 368,372" fill="#f43f5e" stroke="#0f172a" stroke-width="3.5"/>
+                    <text x="130" y="388" font-family="Arial, sans-serif" font-weight="900" font-size="18" fill="#0f172a" text-anchor="middle" transform="rotate(21, 130, 388)">BERUSAHA</text>
+                    <text x="290" y="388" font-family="Arial, sans-serif" font-weight="900" font-size="18" fill="#0f172a" text-anchor="middle" transform="rotate(-21, 290, 388)">BERBAKTI</text>
+                </g>
+            </svg>`;
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
+        // PENJANA 22+ REKA BENTUK BINGKAI MODEN & ETNIK TERKINI (LOGO TERUS DI SEBELAH TULISAN TANPA KOTAK LATAR)
+        function getDefaultFrameCanvas(colorThemeId, frameStyleId, orientation) {
+            const safeTitle = (state.eventTitle || 'Majlis Gemilang SEGORA').trim();
+            const safeSchool = (state.schoolName || '').trim();
+            const safeFont = state.eventFont || "'Great Vibes', cursive";
+            const sizeSpec = PAPER_SIZES[state.sizeId] || PAPER_SIZES.potret_9_16;
+            const W = sizeSpec.w;
+            const H = sizeSpec.h;
+            const isPotret = sizeSpec.orientation === 'potret';
+            const cacheKey = `${colorThemeId}_${frameStyleId}_${state.sizeId}_${safeTitle}_${safeSchool}_${safeFont}`;
+            if (assets.defaultFrameCanvases[cacheKey]) return assets.defaultFrameCanvases[cacheKey];
+            trimMemoryCache(assets.defaultFrameCanvases, 3);
+
+            const win = assets.windows[isPotret ? 'potret' : 'landskap'];
+            const wx = W * win.x, wy = H * win.y, ww = W * win.w, wh = H * win.h;
+
+            const fCan = document.createElement('canvas');
+            fCan.width = W;
+            fCan.height = H;
+            const fCtx = fCan.getContext('2d');
+
+            const pal = THEME_PALETTES.find(p => p.id === colorThemeId) || THEME_PALETTES[0];
+            const goldBright = '#fef9c3';
+            const goldLight = pal.accent || '#fde047';
+            const goldMid = '#f59e0b';
+            const goldDark = '#b45309';
+
+            // 1. Latar Gradien Tema
+            const bgGrad = fCtx.createLinearGradient(0, 0, W, H);
+            bgGrad.addColorStop(0, pal.c1);
+            bgGrad.addColorStop(0.5, pal.c2);
+            bgGrad.addColorStop(1, pal.c3);
+            fCtx.fillStyle = bgGrad;
+            fCtx.fillRect(0, 0, W, H);
+
+            // 2. Lukis Corak Bingkai Mengikut 22 Gaya Terpilih
+            const tile = 150;
+            for (let gx = 0; gx < W; gx += tile) {
+                for (let gy = 0; gy < H; gy += tile) {
+                    const cx = gx + tile / 2;
+                    const cy = gy + tile / 2;
+
+                    if (['kadazan', 'tri_ethnic', 'songket', 'mosaic'].includes(frameStyleId)) {
+                        // Berlian Linangkit Kadazan-Dusun
+                        fCtx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+                        fCtx.lineWidth = 5;
+                        fCtx.beginPath();
+                        fCtx.moveTo(cx, gy + 8); fCtx.lineTo(gx + tile - 8, cy);
+                        fCtx.lineTo(cx, gy + tile - 8); fCtx.lineTo(gx + 8, cy);
+                        fCtx.closePath(); fCtx.stroke();
+
+                        fCtx.strokeStyle = 'rgba(239, 68, 68, 0.65)';
+                        fCtx.lineWidth = 4;
+                        fCtx.beginPath();
+                        fCtx.moveTo(cx, gy + 28); fCtx.lineTo(gx + tile - 28, cy);
+                        fCtx.lineTo(cx, gy + tile - 28); fCtx.lineTo(gx + 28, cy);
+                        fCtx.closePath(); fCtx.stroke();
+                    } else if (['murut', 'shield', 'artdeco', 'crystal'].includes(frameStyleId)) {
+                        // Zig-zag & Pua Murut Moden
+                        fCtx.strokeStyle = 'rgba(254, 249, 195, 0.60)';
+                        fCtx.lineWidth = 5;
+                        fCtx.strokeRect(gx + 16, gy + 16, tile - 32, tile - 32);
+                        fCtx.beginPath();
+                        fCtx.moveTo(gx, gy); fCtx.lineTo(gx + tile, gy + tile);
+                        fCtx.moveTo(gx + tile, gy); fCtx.lineTo(gx, gy + tile);
+                        fCtx.stroke();
+                    } else if (['rungus', 'starlight', 'rafflesia', 'floral_gold'].includes(frameStyleId)) {
+                        // Manik Pinakol Rungus & Bunga
+                        fCtx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+                        fCtx.lineWidth = 4;
+                        fCtx.beginPath();
+                        fCtx.arc(cx, cy, tile * 0.36, 0, Math.PI * 2);
+                        fCtx.stroke();
+                        fCtx.fillStyle = 'rgba(239, 68, 68, 0.65)';
+                        fCtx.beginPath();
+                        fCtx.arc(cx, cy, 12, 0, Math.PI * 2);
+                        fCtx.fill();
+                    } else {
+                        // Corak Moden Geometrik / Ombak / Bambu / Minimalis
+                        fCtx.strokeStyle = 'rgba(254, 249, 195, 0.45)';
+                        fCtx.lineWidth = 4;
+                        fCtx.beginPath();
+                        fCtx.moveTo(cx, gy + 12); fCtx.lineTo(gx + tile - 12, cy);
+                        fCtx.lineTo(cx, gy + tile - 12); fCtx.lineTo(gx + 12, cy);
+                        fCtx.closePath(); fCtx.stroke();
+                    }
+
+                    fCtx.fillStyle = 'rgba(254, 249, 195, 0.85)';
+                    fCtx.beginPath();
+                    fCtx.arc(cx, cy, 7, 0, Math.PI * 2);
+                    fCtx.fill();
+                }
+            }
+
+            // 3. Jalur Sisi Moden Kiri & Kanan
+            const stripW = wx * 0.65;
+            [0, W - stripW].forEach(sx => {
+                fCtx.fillStyle = pal.c1;
+                fCtx.fillRect(sx, 0, stripW, H);
+                fCtx.strokeStyle = goldLight;
+                fCtx.lineWidth = 5;
+                fCtx.strokeRect(sx + 4, 0, stripW - 8, H);
+
+                for (let sy = 0; sy < H; sy += stripW) {
+                    const scx = sx + stripW / 2;
+                    const scy = sy + stripW / 2;
+                    fCtx.strokeStyle = goldLight;
+                    fCtx.lineWidth = 4.5;
+                    fCtx.beginPath();
+                    fCtx.moveTo(scx, sy + 8); fCtx.lineTo(sx + stripW - 8, scy);
+                    fCtx.lineTo(scx, sy + stripW - 8); fCtx.lineTo(sx + 8, scy);
+                    fCtx.closePath(); fCtx.stroke();
+                }
+            });
+
+            // 4. Siluet Gunung Kinabalu Emas di Bahagian Bawah
+            const goldGrad = fCtx.createLinearGradient(0, 0, W, H);
+            goldGrad.addColorStop(0, goldBright);
+            goldGrad.addColorStop(0.5, goldMid);
+            goldGrad.addColorStop(1, goldDark);
+
+            fCtx.fillStyle = 'rgba(253, 224, 71, 0.30)';
+            fCtx.beginPath();
+            fCtx.moveTo(0, H);
+            fCtx.lineTo(0, H - 270);
+            fCtx.lineTo(W * 0.25, H - 450);
+            fCtx.lineTo(W * 0.5, H - 320);
+            fCtx.lineTo(W * 0.75, H - 490);
+            fCtx.lineTo(W, H - 280);
+            fCtx.lineTo(W, H);
+            fCtx.closePath();
+            fCtx.fill();
+
+            // 5. Potong Tingkap Lutsinar di Tengah
+            fCtx.clearRect(wx, wy, ww, wh);
+
+            // 6. Ikon Anugerah Kecemerlangan pada Bucu (Tanpa Bingkai Kotak/Bulatan)
+            drawAwardBadgeIcon(fCtx, wx + 42, wy + 42, 'trophy', goldBright, goldMid);
+            drawAwardBadgeIcon(fCtx, wx + ww - 42, wy + 42, 'scroll', goldBright, goldMid);
+            drawAwardBadgeIcon(fCtx, wx + 42, wy + wh - 42, 'cap', goldBright, goldMid);
+            drawAwardBadgeIcon(fCtx, wx + ww - 42, wy + wh - 42, 'trophy', goldBright, goldMid);
+
+            // 7. LOGO SEKOLAH TERUS DI SEBELAH TULISAN MAJLIS GEMILANG SEGORA (TANPA BINGKAI/KOTAK LATAR)
+            // 7. LOGO SEKOLAH TERUS DI SEBELAH TULISAN (JIKA SUDAH DIMUAT NAIK)
+            const hasUploadedLogo = !!(assets.logo && assets.logo.src && assets.logo.complete && assets.logo.naturalWidth > 0);
+            const maxLogoW = Math.min(isPotret ? 350 : 290, ww * 0.24);
+            const maxLogoH = Math.min(isPotret ? 360 : 295, wy * 0.82);
+
+            if (hasUploadedLogo) {
+                const natW = assets.logo.naturalWidth;
+                const natH = assets.logo.naturalHeight;
+                const logoScale = Math.min(maxLogoW / natW, maxLogoH / natH);
+                const drawLogoW = natW * logoScale;
+                const drawLogoH = natH * logoScale;
+                const logoX = wx + 18 + (maxLogoW - drawLogoW) / 2;
+                const logoY = (wy - drawLogoH) / 2;
+
+                fCtx.save();
+                fCtx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+                fCtx.shadowBlur = 18;
+                fCtx.shadowOffsetY = 6;
+                fCtx.drawImage(assets.logo, logoX, logoY, drawLogoW, drawLogoH);
+                fCtx.restore();
+            }
+
+            // 8. TULISAN TAJUK DINAMIK & NAMA SEKOLAH (AUTOMATIK PUSAT & LARAS JIKA NAMA SEKOLAH KOSONG)
+            const textLeftBound = hasUploadedLogo ? (wx + 18 + maxLogoW + 32) : (wx + 24);
+            const textRightBound = wx + ww - (hasUploadedLogo ? 16 : 24);
+            const textCenterX = (textLeftBound + textRightBound) / 2;
+            const maxTextWidth = textRightBound - textLeftBound;
+            const titleScale = Math.min(1, wy / (isPotret ? 515 : 375));
+
+            fCtx.save();
+            fCtx.textAlign = 'center';
+            fCtx.shadowColor = 'rgba(0, 0, 0, 0.92)';
+            fCtx.shadowBlur = 16;
+            fCtx.shadowOffsetY = 6;
+
+            if (isPotret) {
+                if (safeSchool) {
+                    fCtx.fillStyle = goldBright;
+                    fCtx.font = `700 ${Math.round(116 * titleScale)}px ${safeFont}`;
+                    fCtx.fillText(safeTitle, textCenterX, wy * 0.48, maxTextWidth);
+
+                    fCtx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
+                    fCtx.lineWidth = 4;
+                    fCtx.beginPath();
+                    fCtx.moveTo(textCenterX - maxTextWidth * 0.42, wy * 0.62);
+                    fCtx.lineTo(textCenterX + maxTextWidth * 0.42, wy * 0.62);
+                    fCtx.stroke();
+
+                    fCtx.fillStyle = '#ffffff';
+                    fCtx.font = `800 ${Math.round(54 * titleScale)}px "Inter", Arial, sans-serif`;
+                    fCtx.fillText(safeSchool, textCenterX, wy * 0.80, maxTextWidth);
+                } else {
+                    fCtx.fillStyle = goldBright;
+                    fCtx.font = `700 ${Math.round(132 * titleScale)}px ${safeFont}`;
+                    fCtx.fillText(safeTitle, textCenterX, wy * 0.58, maxTextWidth);
+                }
+            } else {
+                if (safeSchool) {
+                    fCtx.fillStyle = goldBright;
+                    fCtx.font = `700 ${Math.round(108 * titleScale)}px ${safeFont}`;
+                    fCtx.fillText(safeTitle, textCenterX, wy * 0.46, maxTextWidth);
+
+                    fCtx.fillStyle = '#ffffff';
+                    fCtx.font = `800 ${Math.round(52 * titleScale)}px "Inter", Arial, sans-serif`;
+                    fCtx.fillText(safeSchool, textCenterX, wy * 0.80, maxTextWidth);
+                } else {
+                    fCtx.fillStyle = goldBright;
+                    fCtx.font = `700 ${Math.round(124 * titleScale)}px ${safeFont}`;
+                    fCtx.fillText(safeTitle, textCenterX, wy * 0.58, maxTextWidth);
+                }
+            }
+            fCtx.restore();
+
+            // 10. SEPANDUK BAWAH: "Pendidikan Bermutu, Insan Terdidik, Negara Sejahtera"
+            const bottomAreaH = H - (wy + wh);
+            const bannerW = W * 0.88;
+            const bannerH = Math.min(isPotret ? 205 : 150, bottomAreaH * 0.72);
+            const bx = (W - bannerW) / 2;
+            const by = wy + wh + (bottomAreaH - bannerH) / 2;
+
+            fCtx.save();
+            fCtx.shadowColor = 'rgba(0,0,0,0.75)';
+            fCtx.shadowBlur = 22;
+            fCtx.fillStyle = goldGrad;
+            fCtx.beginPath();
+            fCtx.roundRect(bx, by, bannerW, bannerH, 95);
+            fCtx.fill();
+
+            fCtx.fillStyle = pal.c1;
+            fCtx.beginPath();
+            fCtx.roundRect(bx + 9, by + 9, bannerW - 18, bannerH - 18, 86);
+            fCtx.fill();
+
+            fCtx.fillStyle = goldBright;
+            fCtx.font = `italic bold ${Math.min(isPotret ? 58 : 54, Math.round(bannerH * 0.34))}px "Playfair Display", Georgia, serif`;
+            fCtx.textAlign = 'center';
+            fCtx.textBaseline = 'middle';
+            fCtx.fillText('“Pendidikan Bermutu, Insan Terdidik, Negara Sejahtera”', W / 2, by + bannerH / 2, bannerW - 80);
+            fCtx.restore();
+
+            assets.defaultFrameCanvases[cacheKey] = fCan;
+            return fCan;
+        }
+
+        // Lukis Ikon Anugerah Kecemerlangan (Piala, Sijil & Topi Graduasi) Tanpa Bingkai Bulatan
+        function drawAwardBadgeIcon(c, cx, cy, type, goldBright, goldMid) {
+            c.save();
+            c.translate(cx, cy);
+            c.shadowColor = 'rgba(0,0,0,0.65)';
+            c.shadowBlur = 12;
+
+            c.fillStyle = goldBright;
+            c.strokeStyle = goldMid;
+            c.lineWidth = 3;
+
+            if (type === 'trophy') {
+                c.beginPath();
+                c.moveTo(-22, -26); c.lineTo(22, -26);
+                c.lineTo(14, 4); c.quadraticCurveTo(0, 14, -14, 4);
+                c.closePath(); c.fill(); c.stroke();
+                c.fillRect(-5, 10, 10, 14);
+                c.fillRect(-16, 22, 32, 7);
+            } else if (type === 'scroll') {
+                c.rotate(-0.35);
+                c.beginPath();
+                c.roundRect(-24, -10, 48, 20, 6);
+                c.fill(); c.stroke();
+                c.fillStyle = '#ef4444';
+                c.fillRect(-4, -12, 8, 24);
+            } else if (type === 'cap') {
+                c.beginPath();
+                c.moveTo(0, -24); c.lineTo(30, -10);
+                c.lineTo(0, 4); c.lineTo(-30, -10);
+                c.closePath(); c.fill(); c.stroke();
+                c.fillRect(-16, -2, 32, 14);
+            }
+            c.restore();
+        }
+
+        // PENJANA 8 LATAR BELAKANG STUDIO 3D ULTRAHDR 8K
+        function getStudio3DBackground(mode, W, H) {
+            const key = `${mode}_${W}x${H}`;
+            if (state.bgCache[key]) return state.bgCache[key];
+            trimMemoryCache(state.bgCache, 3);
+
+            const bgCan = document.createElement('canvas');
+            bgCan.width = W;
+            bgCan.height = H;
+            const bCtx = bgCan.getContext('2d');
+
+            if (mode === 'waterfall') {
+                // 1. AIR TERJUN TROPIKA 3D ULTRAHDR
+                const sky = bCtx.createLinearGradient(0, 0, 0, H);
+                sky.addColorStop(0, '#064e3b'); sky.addColorStop(0.5, '#047857'); sky.addColorStop(1, '#022c22');
+                bCtx.fillStyle = sky; bCtx.fillRect(0, 0, W, H);
+                // Tebing Batu 3D
+                bCtx.fillStyle = '#1c1917';
+                bCtx.beginPath(); bCtx.moveTo(0, 0); bCtx.lineTo(W*0.35, 0); bCtx.lineTo(W*0.25, H); bCtx.lineTo(0, H); bCtx.fill();
+                bCtx.beginPath(); bCtx.moveTo(W, 0); bCtx.lineTo(W*0.65, 0); bCtx.lineTo(W*0.75, H); bCtx.lineTo(W, H); bCtx.fill();
+                // Aliran Air Terjun Bercahaya
+                const water = bCtx.createLinearGradient(0, 0, 0, H*0.85);
+                water.addColorStop(0, '#e0f2fe'); water.addColorStop(0.6, '#38bdf8'); water.addColorStop(1, '#0284c7');
+                bCtx.fillStyle = water; bCtx.fillRect(W*0.28, 0, W*0.44, H*0.85);
+                for (let i = 0; i < 45; i++) {
+                    bCtx.fillStyle = 'rgba(255,255,255,0.45)';
+                    bCtx.fillRect(W*0.29 + (i * 23) % (W*0.42), (i * 97) % (H*0.8), 8, 180);
+                }
+                // Kolam & Kabus Air
+                const pool = bCtx.createRadialGradient(W*0.5, H*0.85, 20, W*0.5, H*0.85, W*0.6);
+                pool.addColorStop(0, 'rgba(255,255,255,0.95)'); pool.addColorStop(0.4, 'rgba(125,211,252,0.7)'); pool.addColorStop(1, '#0369a1');
+                bCtx.fillStyle = pool; bCtx.fillRect(0, H*0.78, W, H*0.22);
+            } 
+            else if (mode === 'paddy') {
+                // 2. SAWAH PADI MENGUNING & GUNUNG KINABALU 3D
+                const sky = bCtx.createLinearGradient(0, 0, 0, H*0.55);
+                sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.6, '#7dd3fc'); sky.addColorStop(1, '#fef08a');
+                bCtx.fillStyle = sky; bCtx.fillRect(0, 0, W, H*0.55);
+                // Gunung di latar belakang
+                bCtx.fillStyle = '#1e3a8a';
+                bCtx.beginPath(); bCtx.moveTo(0, H*0.5); bCtx.lineTo(W*0.35, H*0.22); bCtx.lineTo(W*0.65, H*0.26); bCtx.lineTo(W, H*0.5); bCtx.fill();
+                // Teres Sawah Padi Hijau & Keemasan
+                const field = bCtx.createLinearGradient(0, H*0.48, 0, H);
+                field.addColorStop(0, '#65a30d'); field.addColorStop(0.5, '#84cc16'); field.addColorStop(1, '#eab308');
+                bCtx.fillStyle = field; bCtx.fillRect(0, H*0.48, W, H*0.52);
+                for (let r = 0; r < 14; r++) {
+                    const ry = H*0.5 + r * (H*0.038);
+                    bCtx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+                    bCtx.lineWidth = 6;
+                    bCtx.beginPath(); bCtx.moveTo(0, ry); bCtx.quadraticCurveTo(W*0.5, ry - 25, W, ry + 15); bCtx.stroke();
+                }
+            }
+            else if (mode === 'ocean') {
+                // 3. TEPI LAUTAN BIRU & PANTAI TROPIKA 3D
+                const sky = bCtx.createLinearGradient(0, 0, 0, H*0.52);
+                sky.addColorStop(0, '#0369a1'); sky.addColorStop(1, '#bae6fd');
+                bCtx.fillStyle = sky; bCtx.fillRect(0, 0, W, H*0.52);
+                const sea = bCtx.createLinearGradient(0, H*0.52, 0, H*0.80);
+                sea.addColorStop(0, '#0284c7'); sea.addColorStop(0.5, '#06b6d4'); sea.addColorStop(1, '#67e8f9');
+                bCtx.fillStyle = sea; bCtx.fillRect(0, H*0.52, W, H*0.28);
+                // Pasir Pantai Emas
+                bCtx.fillStyle = '#fde68a'; bCtx.fillRect(0, H*0.78, W, H*0.22);
+                // Buih Ombak Putih
+                bCtx.strokeStyle = 'rgba(255,255,255,0.85)'; bCtx.lineWidth = 14;
+                bCtx.beginPath(); bCtx.moveTo(0, H*0.78); bCtx.quadraticCurveTo(W*0.5, H*0.75, W, H*0.79); bCtx.stroke();
+            }
+            else if (mode === 'graduation') {
+                // 4. PENTAS MAJLIS GRADUASI MEWAH 3D
+                const stage = bCtx.createRadialGradient(W*0.5, H*0.35, 40, W*0.5, H*0.5, W*0.9);
+                stage.addColorStop(0, '#fde047'); stage.addColorStop(0.3, '#1e3a8a'); stage.addColorStop(1, '#090d26');
+                bCtx.fillStyle = stage; bCtx.fillRect(0, 0, W, H);
+                // Tirai Baldu Merah & Emas di Sisi
+                bCtx.fillStyle = '#7f1d1d';
+                bCtx.fillRect(0, 0, W*0.18, H); bCtx.fillRect(W*0.82, 0, W*0.18, H);
+                // Pentas Kayu Berkilau
+                bCtx.fillStyle = '#451a03'; bCtx.fillRect(0, H*0.82, W, H*0.18);
+                bCtx.fillStyle = '#facc15'; bCtx.fillRect(0, H*0.82, W, 12);
+            }
+            else if (mode === 'planet') {
+                // 5. PLANET & ANGKASA KOSMOS 3D
+                const space = bCtx.createRadialGradient(W*0.3, H*0.3, 30, W*0.5, H*0.5, W);
+                space.addColorStop(0, '#312e81'); space.addColorStop(0.5, '#0f172a'); space.addColorStop(1, '#020617');
+                bCtx.fillStyle = space; bCtx.fillRect(0, 0, W, H);
+                // Planet Bercincin 3D
+                const pGrad = bCtx.createRadialGradient(W*0.72, H*0.28, 20, W*0.75, H*0.30, W*0.22);
+                pGrad.addColorStop(0, '#fde047'); pGrad.addColorStop(0.6, '#ea580c'); pGrad.addColorStop(1, '#431407');
+                bCtx.fillStyle = pGrad; bCtx.beginPath(); bCtx.arc(W*0.75, H*0.30, W*0.18, 0, Math.PI*2); bCtx.fill();
+                bCtx.strokeStyle = 'rgba(254, 240, 138, 0.65)'; bCtx.lineWidth = 18;
+                bCtx.beginPath(); bCtx.ellipse(W*0.75, H*0.30, W*0.32, W*0.07, -0.35, 0, Math.PI*2); bCtx.stroke();
+            }
+            else if (mode === 'wildlife') {
+                // 6. HIDUPAN LIAR & RIMBA TROPIKA BORNEO 3D
+                const jungle = bCtx.createLinearGradient(0, 0, 0, H);
+                jungle.addColorStop(0, '#14532d'); jungle.addColorStop(0.5, '#15803d'); jungle.addColorStop(1, '#052e16');
+                bCtx.fillStyle = jungle; bCtx.fillRect(0, 0, W, H);
+                // Dedaun Palma & Pakis 3D
+                for (let i = 0; i < 18; i++) {
+                    bCtx.fillStyle = i % 2 === 0 ? 'rgba(34, 197, 94, 0.35)' : 'rgba(21, 128, 61, 0.55)';
+                    bCtx.beginPath();
+                    bCtx.ellipse((i * 190) % W, (i * 270) % H, 240, 75, (i * 0.5), 0, Math.PI*2);
+                    bCtx.fill();
+                }
+                bCtx.font = `${Math.floor(W*0.11)}px Arial`;
+                bCtx.fillText('🦧', W*0.12, H*0.75);
+                bCtx.fillText('🦜', W*0.75, H*0.28);
+                bCtx.fillText('🦋', W*0.22, H*0.30);
+            }
+            else if (mode === 'food_fruit') {
+                // 7. JAMUAN MAKANAN & BUAH-BUAHAN TEMPATAN SABAH 3D
+                const warmBg = bCtx.createRadialGradient(W*0.5, H*0.45, 30, W*0.5, H*0.5, W*0.9);
+                warmBg.addColorStop(0, '#fef08a'); warmBg.addColorStop(0.5, '#f59e0b'); warmBg.addColorStop(1, '#78350f');
+                bCtx.fillStyle = warmBg; bCtx.fillRect(0, 0, W, H);
+                const fruits = ['🍉', '🍍', '🥭', '🍌', '🍊', '🍓', '🍇', '🥥', '🍰', '🧁'];
+                bCtx.font = `${Math.floor(W*0.09)}px Arial`;
+                for (let i = 0; i < 24; i++) {
+                    const fx = ((i * 317) % (W - 160)) + 80;
+                    const fy = ((i * 421) % (H - 160)) + 80;
+                    bCtx.fillText(fruits[i % fruits.length], fx, fy);
+                }
+            }
+            else {
+                // 8. STUDIO PERPUSTAKAAN 3D ULTRAHDR 8K (DEFAULT)
+                const wallGrad = bCtx.createRadialGradient(W * 0.5, H * 0.35, W * 0.04, W * 0.5, H * 0.5, W * 0.95);
+                wallGrad.addColorStop(0, '#92400e'); wallGrad.addColorStop(0.5, '#451a03'); wallGrad.addColorStop(1, '#1c0a00');
+                bCtx.fillStyle = wallGrad; bCtx.fillRect(0, 0, W, H);
+
+                const numShelves = H > W ? 8 : 5;
+                const shelfHeight = H / numShelves;
+                const bookPalette = ['#991b1b', '#1e3a8a', '#064e3b', '#92400e', '#312e81', '#831843', '#14532d', '#4c1d95', '#b45309', '#1e293b'];
+
+                for (let row = 0; row < numShelves; row++) {
+                    const shelfBottom = (row + 1) * shelfHeight;
+                    const plankThickness = Math.max(22, shelfHeight * 0.085);
+                    const bookAreaTop = row * shelfHeight + plankThickness;
+                    const maxBookH = shelfHeight - plankThickness * 1.3;
+
+                    const innerShadow = bCtx.createLinearGradient(0, bookAreaTop, 0, shelfBottom - plankThickness);
+                    innerShadow.addColorStop(0, 'rgba(0,0,0,0.72)');
+                    innerShadow.addColorStop(0.18, 'rgba(253, 224, 71, 0.16)');
+                    innerShadow.addColorStop(1, 'rgba(0,0,0,0.52)');
+                    bCtx.fillStyle = innerShadow;
+                    bCtx.fillRect(0, bookAreaTop, W, shelfHeight - plankThickness);
+
+                    let curX = 16, seed = (row + 1) * 113;
+                    while (curX < W - 24) {
+                        seed = (seed * 16807) % 2147483647;
+                        const bw = 32 + (seed % 42);
+                        seed = (seed * 16807) % 2147483647;
+                        const bh = maxBookH * (0.78 + ((seed % 22) / 100));
+                        const by = shelfBottom - plankThickness - bh;
+                        bCtx.fillStyle = bookPalette[seed % bookPalette.length];
+                        bCtx.fillRect(curX, by, bw - 4, bh);
+
+                        const spineGrad = bCtx.createLinearGradient(curX, 0, curX + bw - 4, 0);
+                        spineGrad.addColorStop(0, 'rgba(255,255,255,0.34)');
+                        spineGrad.addColorStop(1, 'rgba(0,0,0,0.55)');
+                        bCtx.fillStyle = spineGrad;
+                        bCtx.fillRect(curX, by, bw - 4, bh);
+
+                        bCtx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+                        bCtx.fillRect(curX + 5, by + bh * 0.14, bw - 14, 4);
+                        bCtx.fillRect(curX + 5, by + bh * 0.82, bw - 14, 4);
+                        curX += bw;
+                    }
+
+                    const woodGrad = bCtx.createLinearGradient(0, shelfBottom - plankThickness, 0, shelfBottom);
+                    woodGrad.addColorStop(0, '#d97706'); woodGrad.addColorStop(0.3, '#92400e'); woodGrad.addColorStop(1, '#1c0a00');
+                    bCtx.fillStyle = woodGrad;
+                    bCtx.fillRect(0, shelfBottom - plankThickness, W, plankThickness);
+                }
+            }
+
+            // Pencahayaan Volumetrik Sinematik & Zarah Bokeh Emas pada Semua Latar 3D
+            bCtx.save();
+            bCtx.globalCompositeOperation = 'screen';
+            const rayGrad = bCtx.createLinearGradient(W * 0.5, 0, W * 0.5, H * 0.85);
+            rayGrad.addColorStop(0, 'rgba(254, 243, 199, 0.30)');
+            rayGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            bCtx.fillStyle = rayGrad;
+            bCtx.beginPath();
+            bCtx.moveTo(W * 0.25, 0); bCtx.lineTo(W * 0.75, 0);
+            bCtx.lineTo(W * 0.95, H * 0.85); bCtx.lineTo(W * 0.05, H * 0.85);
+            bCtx.closePath(); bCtx.fill();
+
+            let pSeed = 42;
+            for (let i = 0; i < 65; i++) {
+                pSeed = (pSeed * 16807) % 2147483647;
+                const bx = (pSeed % W);
+                pSeed = (pSeed * 16807) % 2147483647;
+                const by = (pSeed % H);
+                const br = 4 + (pSeed % 14);
+                const bGrad = bCtx.createRadialGradient(bx, by, 0, bx, by, br);
+                bGrad.addColorStop(0, 'rgba(254, 249, 195, 0.55)');
+                bGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                bCtx.fillStyle = bGrad;
+                bCtx.beginPath(); bCtx.arc(bx, by, br, 0, Math.PI * 2); bCtx.fill();
+            }
+            bCtx.restore();
+
+            state.bgCache[key] = bgCan;
+            return bgCan;
+        }
+
+        function initHomeSelectors() {
+            // Jana 55 Pilihan Jenis Tulisan (Drop-Down di Laman Utama & Kamera)
+            const homeFontSelect = document.getElementById('font-family-select');
+            const camFontSelect = document.getElementById('cam-font-select');
+            const fontOptionsHTML = FONT_OPTIONS.map(f => 
+                `<option value="${f.family.replace(/"/g, '&quot;')}" style="font-family: ${f.family};" ${state.eventFont === f.family ? 'selected' : ''}>${f.name}</option>`
+            ).join('');
+            if (homeFontSelect) homeFontSelect.innerHTML = fontOptionsHTML;
+            if (camFontSelect) camFontSelect.innerHTML = fontOptionsHTML;
+
+            // Segerakkan input tajuk & nama sekolah awal
+            const homeTitleInput = document.getElementById('event-title-input');
+            const camTitleInput = document.getElementById('cam-title-input');
+            const homeTitleDisplay = document.getElementById('home-event-title-display');
+            if (homeTitleInput) homeTitleInput.value = state.eventTitle;
+            if (camTitleInput) camTitleInput.value = state.eventTitle;
+            if (homeTitleDisplay) {
+                homeTitleDisplay.textContent = state.eventTitle;
+                homeTitleDisplay.style.fontFamily = state.eventFont;
+            }
+
+            const homeSchoolInput = document.getElementById('school-name-input');
+            const camSchoolInput = document.getElementById('cam-school-input');
+            const homeSchoolDisplay = document.getElementById('home-school-name-display');
+            if (homeSchoolInput) homeSchoolInput.value = state.schoolName;
+            if (camSchoolInput) camSchoolInput.value = state.schoolName;
+            if (homeSchoolDisplay) {
+                homeSchoolDisplay.textContent = state.schoolName;
+                homeSchoolDisplay.classList.toggle('hidden', state.schoolName.trim() === '');
+            }
+
+            updatePaperSize(state.sizeId);
+
+            // Jana 20 Pilihan Warna Tema
+            const themeGrid = document.getElementById('theme-grid');
+            themeGrid.innerHTML = THEME_PALETTES.map(t => `
+                <button onclick="setTheme('${t.id}')" id="btn-theme-${t.id}" class="theme-card p-2.5 rounded-2xl border-2 ${state.theme === t.id ? 'border-slate-900 bg-slate-900/5' : 'border-slate-200 bg-white'} flex items-center gap-2 transition-all active:scale-95">
+                    <span class="w-6 h-6 rounded-full bg-gradient-to-tr ${t.dot} shadow-inner flex-shrink-0 border border-amber-300"></span>
+                    <span class="font-bold text-[11px] text-slate-800 text-left leading-tight">${t.name}</span>
+                </button>
+            `).join('');
+
+            // Jana 22 Pilihan Reka Bentuk Bingkai
+            const frameGrid = document.getElementById('frame-style-grid');
+            frameGrid.innerHTML = FRAME_STYLES.map(f => `
+                <button onclick="setFrameStyle('${f.id}')" id="btn-frame-${f.id}" class="frame-card p-2.5 rounded-2xl border-2 ${state.frameStyle === f.id ? 'border-amber-500 bg-amber-50' : 'border-slate-200 bg-slate-50'} text-left transition-all active:scale-95">
+                    <div class="font-bold text-[11px] text-slate-900 leading-tight">${f.name}</div>
+                    <div class="text-[9px] text-slate-500 mt-0.5">${f.desc}</div>
+                </button>
+            `).join('');
+
+            // Jana Pilihan Latar 3D di Kamera
+            const bgBar = document.getElementById('bg-selector-bar');
+            STUDIO_BACKGROUNDS.forEach(bg => {
+                const btn = document.createElement('button');
+                btn.id = `btn-bg-${bg.id}`;
+                btn.onclick = () => setBgMode(bg.id);
+                btn.className = `bg-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${state.bgMode === bg.id ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-white/10 text-slate-300'}`;
+                btn.textContent = bg.name;
+                bgBar.appendChild(btn);
+            });
+
+            // Jana 24 Pilihan Penapis
+            const filterBar = document.getElementById('filter-selector-bar');
+            PHOTO_FILTERS.forEach((flt, idx) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => setFilter(flt.css, btn);
+                btn.className = `filter-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${idx === 0 ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-white/10 text-slate-300'}`;
+                btn.textContent = flt.name;
+                filterBar.appendChild(btn);
+            });
+
+            // Jana 30 Pilihan Pelekat
+            const stickerBar = document.getElementById('sticker-selector-bar');
+            const clearBtn = document.getElementById('btn-clear-stickers');
+            STICKER_LIST.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.onclick = () => addSticker(emoji);
+                btn.className = "px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-base flex-shrink-0";
+                btn.textContent = emoji;
+                stickerBar.insertBefore(btn, clearBtn);
+            });
+        }
+
+        function initDefaultAssets() {
+            const savedCustomLogo = localStorage.getItem('segora_custom_logo');
+            const logoImgEl = document.getElementById('home-school-logo');
+            const placeholderEl = document.getElementById('home-logo-placeholder');
+            const resetBtn = document.getElementById('btn-reset-logo');
+
+            assets.logo.onload = () => {
+                assets.defaultFrameCanvases = {};
+            };
+            if (savedCustomLogo) {
+                assets.logo.src = savedCustomLogo;
+                if (logoImgEl) {
+                    logoImgEl.src = savedCustomLogo;
+                    logoImgEl.classList.remove('hidden');
+                }
+                if (placeholderEl) placeholderEl.classList.add('hidden');
+                if (resetBtn) resetBtn.classList.remove('hidden');
+            } else {
+                assets.logo.removeAttribute('src');
+                if (logoImgEl) {
+                    logoImgEl.removeAttribute('src');
+                    logoImgEl.classList.add('hidden');
+                }
+                if (placeholderEl) placeholderEl.classList.remove('hidden');
+                if (resetBtn) resetBtn.classList.add('hidden');
+            }
+            initHomeSelectors();
+            setupPWAManifest();
+        }
+
+        // Potong ruang kosong di sekeliling gambar logo secara automatik supaya logo kelihatan penuh
+        function autoTrimLogoImage(img) {
+            const tempCan = document.createElement('canvas');
+            const maxDim = 800;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            tempCan.width = Math.round(img.width * scale);
+            tempCan.height = Math.round(img.height * scale);
+            const tCtx = tempCan.getContext('2d');
+            tCtx.drawImage(img, 0, 0, tempCan.width, tempCan.height);
+
+            const imgData = tCtx.getImageData(0, 0, tempCan.width, tempCan.height);
+            const data = imgData.data;
+            let minX = tempCan.width, minY = tempCan.height, maxX = 0, maxY = 0;
+            let foundPixel = false;
+
+            for (let y = 0; y < tempCan.height; y++) {
+                for (let x = 0; x < tempCan.width; x++) {
+                    const idx = (y * tempCan.width + x) * 4;
+                    const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
+                    // Abaikan piksel lutsinar atau latar belakang putih bersih di tepi
+                    const isTransparent = a < 20;
+                    const isPureWhiteBg = (a > 240 && r > 246 && g > 246 && b > 246);
+                    if (!isTransparent && !isPureWhiteBg) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                        foundPixel = true;
+                    }
+                }
+            }
+
+            if (!foundPixel || maxX <= minX || maxY <= minY) {
+                return tempCan.toDataURL('image/png');
+            }
+
+            const pad = 6;
+            minX = Math.max(0, minX - pad);
+            minY = Math.max(0, minY - pad);
+            maxX = Math.min(tempCan.width - 1, maxX + pad);
+            maxY = Math.min(tempCan.height - 1, maxY + pad);
+
+            const cropW = maxX - minX + 1;
+            const cropH = maxY - minY + 1;
+            const outCan = document.createElement('canvas');
+            outCan.width = cropW;
+            outCan.height = cropH;
+            outCan.getContext('2d').drawImage(tempCan, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+            return outCan.toDataURL('image/png');
+        }
+
+        function handleSchoolLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const rawImg = new Image();
+                rawImg.onload = () => {
+                    const trimmedDataUrl = autoTrimLogoImage(rawImg);
+                    assets.logo.onload = () => {
+                        assets.defaultFrameCanvases = {};
+                    };
+                    assets.logo.src = trimmedDataUrl;
+                    const logoImgEl = document.getElementById('home-school-logo');
+                    const placeholderEl = document.getElementById('home-logo-placeholder');
+                    if (logoImgEl) {
+                        logoImgEl.src = trimmedDataUrl;
+                        logoImgEl.classList.remove('hidden');
+                    }
+                    if (placeholderEl) placeholderEl.classList.add('hidden');
+                    try {
+                        localStorage.setItem('segora_custom_logo', trimmedDataUrl);
+                    } catch (err) {}
+                    const resetBtn = document.getElementById('btn-reset-logo');
+                    if (resetBtn) resetBtn.classList.remove('hidden');
+                    showToast("Logo sekolah berjaya dipasang & dilaraskan penuh!");
+                };
+                rawImg.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetDefaultSchoolLogo() {
+            localStorage.removeItem('segora_custom_logo');
+            assets.logo.removeAttribute('src');
+            assets.defaultFrameCanvases = {};
+
+            const logoImgEl = document.getElementById('home-school-logo');
+            const placeholderEl = document.getElementById('home-logo-placeholder');
+            const fileInput = document.getElementById('school-logo-input');
+            const resetBtn = document.getElementById('btn-reset-logo');
+
+            if (logoImgEl) {
+                logoImgEl.removeAttribute('src');
+                logoImgEl.classList.add('hidden');
+            }
+            if (placeholderEl) placeholderEl.classList.remove('hidden');
+            if (fileInput) fileInput.value = '';
+            if (resetBtn) resetBtn.classList.add('hidden');
+            showToast("Ruang logo dikosongkan semula.");
+        }
+
+        // Kemas Kini Tajuk, Nama Sekolah & Jenis Tulisan Secara Langsung (Bila-Bila Masa)
+        function updateEventTitle(newTitle) {
+            const val = newTitle.trim() === '' ? 'Majlis Gemilang SEGORA' : newTitle;
+            state.eventTitle = val;
+            localStorage.setItem('segora_event_title', val);
+
+            const homeInput = document.getElementById('event-title-input');
+            const camInput = document.getElementById('cam-title-input');
+            const homeDisplay = document.getElementById('home-event-title-display');
+            if (homeInput && homeInput.value !== newTitle) homeInput.value = newTitle;
+            if (camInput && camInput.value !== newTitle) camInput.value = newTitle;
+            if (homeDisplay) homeDisplay.textContent = val;
+        }
+
+        function updateSchoolName(newName) {
+            state.schoolName = newName;
+            localStorage.setItem('segora_school_name', newName);
+
+            const homeInput = document.getElementById('school-name-input');
+            const camInput = document.getElementById('cam-school-input');
+            const homeDisplay = document.getElementById('home-school-name-display');
+            if (homeInput && homeInput.value !== newName) homeInput.value = newName;
+            if (camInput && camInput.value !== newName) camInput.value = newName;
+            if (homeDisplay) {
+                homeDisplay.textContent = newName.trim();
+                homeDisplay.classList.toggle('hidden', newName.trim() === '');
+            }
+        }
+
+        function clearSchoolName() {
+            updateSchoolName('');
+            showToast("Nama sekolah dibuang.");
+        }
+
+        function updateEventFont(newFont) {
+            state.eventFont = newFont;
+            localStorage.setItem('segora_event_font', newFont);
+
+            const homeSelect = document.getElementById('font-family-select');
+            const camSelect = document.getElementById('cam-font-select');
+            const homeDisplay = document.getElementById('home-event-title-display');
+            if (homeSelect) homeSelect.value = newFont;
+            if (camSelect) camSelect.value = newFont;
+            if (homeDisplay) homeDisplay.style.fontFamily = newFont;
+        }
+
+        // 3. PENUKARAN TEMA WARNA & GAYA BINGKAI
+        function setTheme(colorId) {
+            state.theme = colorId;
+            localStorage.setItem('segora_theme', colorId);
+            const pal = THEME_PALETTES.find(p => p.id === colorId) || THEME_PALETTES[0];
+
+            document.querySelectorAll('.theme-card').forEach(el => {
+                el.className = "theme-card p-2.5 rounded-2xl border-2 border-slate-200 bg-white flex items-center gap-2 transition-all active:scale-95";
+            });
+            const activeBtn = document.getElementById(`btn-theme-${colorId}`);
+            if (activeBtn) {
+                activeBtn.className = "theme-card p-2.5 rounded-2xl border-2 border-slate-900 bg-slate-900/5 flex items-center gap-2 transition-all active:scale-95";
+            }
+            document.getElementById('selected-color-label').textContent = `Tema: ${pal.name}`;
+            document.getElementById('meta-theme-color').content = pal.c1;
+        }
+
+        function setFrameStyle(styleId) {
+            state.frameStyle = styleId;
+            localStorage.setItem('segora_frame_style', styleId);
+            const frm = FRAME_STYLES.find(f => f.id === styleId) || FRAME_STYLES[0];
+
+            document.querySelectorAll('.frame-card').forEach(el => {
+                el.className = "frame-card p-2.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-left transition-all active:scale-95";
+            });
+            const activeBtn = document.getElementById(`btn-frame-${styleId}`);
+            if (activeBtn) {
+                activeBtn.className = "frame-card p-2.5 rounded-2xl border-2 border-amber-500 bg-amber-50 text-left transition-all active:scale-95";
+            }
+            document.getElementById('selected-frame-label').textContent = `Bingkai: ${frm.name}`;
+        }
+
+        // 4. KAMERA, CROP MANUAL & PEMOTONGAN BADAN AI SMOOTH
+        function updatePaperSize(sizeId) {
+            const spec = PAPER_SIZES[sizeId] || PAPER_SIZES.potret_9_16;
+            state.sizeId = spec.id;
+            state.orientation = spec.orientation;
+            localStorage.setItem('segora_size_id', spec.id);
+
+            const selectEl = document.getElementById('paper-size-select');
+            if (selectEl && selectEl.value !== spec.id) selectEl.value = spec.id;
+
+            const badgeEl = document.getElementById('selected-size-badge');
+            if (badgeEl) badgeEl.textContent = `${spec.label} (${spec.w}×${spec.h})`;
+        }
+
+        async function startCamera(sizeOverride) {
+            if (sizeOverride && PAPER_SIZES[sizeOverride]) {
+                updatePaperSize(sizeOverride);
+            } else {
+                updatePaperSize(state.sizeId);
+            }
+            const spec = PAPER_SIZES[state.sizeId] || PAPER_SIZES.potret_9_16;
+            state.orientation = spec.orientation;
+            state.usingGalleryImage = false;
+            state.zoom = 0.72;
+            state.panX = 0;
+            state.panY = 0;
+            document.getElementById('zoom-slider').value = 0.72;
+
+            canvas.width = spec.w;
+            canvas.height = spec.h;
+            personCanvas.width = canvas.width;
+            personCanvas.height = canvas.height;
+            maskCanvas.width = canvas.width;
+            maskCanvas.height = canvas.height;
+
+            const pal = THEME_PALETTES.find(p => p.id === state.theme) || THEME_PALETTES[0];
+            document.getElementById('cam-mode-badge').textContent = `${pal.name} • ${spec.label}`;
+
+            switchScreen('screen-camera');
+            initAISegmenter();
+            await initMediaStream();
+            renderLoop();
+        }
+
+        function setBgMode(modeId) {
+            state.bgMode = modeId;
+            const bgInfo = STUDIO_BACKGROUNDS.find(b => b.id === modeId) || STUDIO_BACKGROUNDS[0];
+            document.querySelectorAll('.bg-btn').forEach(b => {
+                b.className = "bg-btn px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 whitespace-nowrap";
+            });
+            const active = document.getElementById(`btn-bg-${modeId}`);
+            if (active) active.className = "bg-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 whitespace-nowrap";
+            document.getElementById('ai-bg-status-text').textContent = `${bgInfo.label} Aktif`;
+        }
+
+        function updateZoom(val) {
+            state.zoom = parseFloat(val);
+        }
+
+        function resetSubjectPosition() {
+            state.panX = 0;
+            state.panY = 0;
+            state.zoom = 0.72;
+            document.getElementById('zoom-slider').value = 0.72;
+            showToast("Kedudukan badan ditetapkan semula!");
+        }
+
+        function setFilter(filterStr, btnEl) {
+            state.filter = filterStr;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.className = "filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 whitespace-nowrap";
+            });
+            if (btnEl) {
+                btnEl.className = "filter-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 whitespace-nowrap";
+            }
+        }
+
+        function initAISegmenter() {
+            if (state.aiSegmenter || typeof SelfieSegmentation === 'undefined') return;
+            try {
+                state.aiSegmenter = new SelfieSegmentation({
+                    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+                });
+                state.aiSegmenter.setOptions({
+                    modelSelection: 1,
+                    selfieMode: false
+                });
+                state.aiSegmenter.onResults((results) => {
+                    state.latestMask = results.segmentationMask;
+                    state.aiReady = true;
+                });
+            } catch (e) {
+                console.warn("AI Segmenter tidak tersedia:", e);
+            }
+        }
+
+        async function initMediaStream() {
+            if (state.stream) {
+                state.stream.getTracks().forEach(t => t.stop());
+                state.stream = null;
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast("Pelayar ini tiada akses kamera langsung. Sila guna butang Galeri.");
+                return;
+            }
+            // Cuba tetapan kamera HD 4:3 dahulu, dan jatuh balik (fallback) ke kamera asas jika peranti lama/komputer
+            const constraintOptions = [
+                {
+                    video: {
+                        facingMode: state.facingMode,
+                        aspectRatio: { ideal: 4 / 3 },
+                        width: { ideal: 1280 },
+                        height: { ideal: 960 }
+                    },
+                    audio: false
+                },
+                {
+                    video: { facingMode: state.facingMode },
+                    audio: false
+                },
+                {
+                    video: true,
+                    audio: false
+                }
+            ];
+
+            for (const constraints of constraintOptions) {
+                try {
+                    state.stream = await navigator.mediaDevices.getUserMedia(constraints);
+                    videoEl.srcObject = state.stream;
+                    await videoEl.play();
+                    state.isMirrored = (state.facingMode === 'user');
+                    return;
+                } catch (err) {
+                    // Cuba pilihan constraint seterusnya
+                }
+            }
+            showToast("Kamera tidak dikesan. Anda masih boleh muat naik gambar dari Galeri/Komputer!");
+        }
+
+        function switchCamera() {
+            state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+            state.usingGalleryImage = false;
+            initMediaStream();
+        }
+
+        function toggleMirror() {
+            state.isMirrored = !state.isMirrored;
+            showToast(state.isMirrored ? "Mod Cermin: Aktif" : "Mod Cermin: Dimatikan");
+        }
+
+        // Pengurusan Pelekat (Stickers)
+        function addSticker(emoji) {
+            state.stickers.push({
+                emoji: emoji,
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                size: canvas.width * 0.14
+            });
+            document.getElementById('btn-clear-stickers').classList.remove('hidden');
+            showToast("Seret pelekat di atas gambar untuk ubah kedudukan!");
+        }
+
+        function clearStickers() {
+            state.stickers = [];
+            document.getElementById('btn-clear-stickers').classList.add('hidden');
+        }
+
+        function getCanvasCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY
+            };
+        }
+
+        // Sentuhan & Seretan: Seret Pelekat ATAU Seret/Crop Kedudukan Badan Manusia
+        canvas.addEventListener('pointerdown', (e) => {
+            const pos = getCanvasCoords(e);
+            for (let i = state.stickers.length - 1; i >= 0; i--) {
+                const s = state.stickers[i];
+                const dist = Math.hypot(pos.x - s.x, pos.y - s.y);
+                if (dist < s.size * 0.7) {
+                    state.draggingSticker = s;
+                    return;
+                }
+            }
+            state.isDraggingSubject = true;
+            state.dragStartX = pos.x - state.panX;
+            state.dragStartY = pos.y - state.panY;
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            const pos = getCanvasCoords(e);
+            if (state.draggingSticker) {
+                e.preventDefault();
+                state.draggingSticker.x = pos.x;
+                state.draggingSticker.y = pos.y;
+            } else if (state.isDraggingSubject) {
+                e.preventDefault();
+                state.panX = pos.x - state.dragStartX;
+                state.panY = pos.y - state.dragStartY;
+            }
+        });
+
+        window.addEventListener('pointerup', () => {
+            state.draggingSticker = null;
+            state.isDraggingSubject = false;
+        });
+
+        // Muat Naik Gambar Galeri & Automatik Crop Badan Manusia Tanpa Kesan Suntingan
+        function handleGalleryUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = async () => {
+                    state.galleryImageObj = img;
+                    state.usingGalleryImage = true;
+                    state.isMirrored = false;
+                    state.panX = 0;
+                    state.panY = 0;
+                    state.zoom = 0.85;
+                    document.getElementById('zoom-slider').value = 0.85;
+                    if (state.bgMode === 'real') setBgMode('library');
+                    if (state.aiSegmenter) {
+                        try {
+                            await state.aiSegmenter.send({ image: img });
+                        } catch (err) {}
+                    }
+                    showToast("Badan manusia dipotong teliti! Seret gambar jika ingin laras posisi.");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Gelung Lukisan Utama (WYSIWYG UHD & Penjimatan CPU/Bateri Telefon)
+        let isSegmenting = false;
+        function renderLoop() {
+            if (document.getElementById('screen-camera').classList.contains('hidden')) return;
+            
+            const now = performance.now();
+            const activeSource = state.usingGalleryImage ? state.galleryImageObj : (videoEl.readyState >= 2 ? videoEl : null);
+            // Hadkan pemprosesan AI kepada ~15 FPS supaya semua telefon kekal lancar tanpa lag
+            if (state.bgMode !== 'real' && state.aiSegmenter && activeSource && !isSegmenting && (now - state.lastAiRunTime > 65)) {
+                isSegmenting = true;
+                state.lastAiRunTime = now;
+                state.aiSegmenter.send({ image: activeSource })
+                    .catch(() => {})
+                    .finally(() => { isSegmenting = false; });
+            }
+
+            drawCompositedFrame();
+            state.animFrameId = requestAnimationFrame(renderLoop);
+        }
+
+        function drawCompositedFrame() {
+            const W = canvas.width;
+            const H = canvas.height;
+            const win = assets.windows[state.orientation];
+            const wx = W * win.x, wy = H * win.y, ww = W * win.w, wh = H * win.h;
+
+            ctx.clearRect(0, 0, W, H);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            const source = state.usingGalleryImage ? state.galleryImageObj : (videoEl.readyState >= 2 ? videoEl : null);
+            const srcW = source ? (source.videoWidth || source.width) : 1280;
+            const srcH = source ? (source.videoHeight || source.height) : 960;
+
+            // MOD 1: STUDIO 3D ULTRAHDR 8K (Potongan Badan Manusia Halus & Teliti Tanpa Garis Kasar)
+            if (state.bgMode !== 'real') {
+                const studioBg = getStudio3DBackground(state.bgMode, W, H);
+                ctx.drawImage(studioBg, wx, wy, ww, wh, wx, wy, ww, wh);
+
+                if (source) {
+                    if (state.aiReady && state.latestMask) {
+                        // Pemprosesan Topeng AI Bertingkat: Tajam di dalam + pelembutan mikro 3px di tepi
+                        maskCtx.clearRect(0, 0, W, H);
+                        maskCtx.save();
+                        maskCtx.filter = 'contrast(320%) blur(3px)';
+                        drawTransformedSourceOnContext(maskCtx, state.latestMask, srcW, srcH, wx, wy, ww, wh, state.zoom, state.usingGalleryImage);
+                        maskCtx.restore();
+
+                        personCtx.clearRect(0, 0, W, H);
+                        personCtx.save();
+                        personCtx.drawImage(maskCanvas, 0, 0);
+                        personCtx.globalCompositeOperation = 'source-in';
+                        personCtx.filter = state.filter === 'none'
+                            ? 'contrast(1.06) saturate(1.08) brightness(1.04)'
+                            : state.filter;
+                        drawTransformedSourceOnContext(personCtx, source, srcW, srcH, wx, wy, ww, wh, state.zoom, state.usingGalleryImage);
+                        personCtx.restore();
+
+                        // Cantuman pencahayaan semula jadi dengan bayang lembut di belakang badan
+                        ctx.save();
+                        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+                        ctx.shadowBlur = 18;
+                        ctx.shadowOffsetY = 6;
+                        ctx.drawImage(personCanvas, 0, 0);
+                        ctx.restore();
+                    } else {
+                        ctx.save();
+                        ctx.filter = state.filter === 'none' ? 'contrast(1.06) saturate(1.08) brightness(1.04)' : state.filter;
+                        drawTransformedSourceOnContext(ctx, source, srcW, srcH, wx, wy, ww, wh, state.zoom, state.usingGalleryImage);
+                        ctx.restore();
+                    }
+                }
+            } 
+            // MOD 2: LATAR ASAL KAMERA
+            else {
+                if (state.zoom < 1.0 && source) {
+                    ctx.save();
+                    ctx.filter = 'blur(28px) brightness(0.75)';
+                    drawTransformedSourceOnContext(ctx, source, srcW, srcH, wx, wy, ww, wh, 1.15, false);
+                    ctx.restore();
+                }
+
+                ctx.save();
+                ctx.filter = state.filter === 'none' ? 'contrast(1.06) saturate(1.08) brightness(1.04)' : state.filter;
+                if (source) {
+                    drawTransformedSourceOnContext(ctx, source, srcW, srcH, wx, wy, ww, wh, state.zoom, state.usingGalleryImage);
+                } else {
+                    ctx.fillStyle = "#0f172a";
+                    ctx.fillRect(wx, wy, ww, wh);
+                    ctx.fillStyle = "#cbd5e1";
+                    ctx.font = "bold 48px Inter, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText("📷 Pratonton Kamera (Klik Galeri jika tiada kamera)", wx + ww/2, wy + wh/2);
+                }
+                ctx.restore();
+            }
+
+            // Lukis pelekat (stickers)
+            state.stickers.forEach(s => {
+                ctx.font = `${s.size}px Arial`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(s.emoji, s.x, s.y);
+            });
+
+            // Lapisan Atas: Bingkai Terpilih
+            const defaultFrameCan = getDefaultFrameCanvas(state.theme, state.frameStyle, state.orientation);
+            ctx.drawImage(defaultFrameCan, 0, 0, W, H);
+        }
+
+        function drawTransformedSourceOnContext(targetCtx, source, srcW, srcH, wx, wy, ww, wh, zoomFactor, isGallery = false) {
+            const baseScale = isGallery ? Math.min(ww / srcW, wh / srcH) : Math.max(ww / srcW, wh / srcH);
+            const scale = baseScale * (isGallery ? Math.max(zoomFactor, 0.85) : zoomFactor);
+            const drawW = srcW * scale;
+            const drawH = srcH * scale;
+
+            targetCtx.save();
+            targetCtx.translate(wx + ww / 2 + state.panX, wy + wh / 2 + state.panY);
+            if (state.isMirrored) {
+                targetCtx.scale(-1, 1);
+            }
+            targetCtx.drawImage(source, -drawW / 2, -drawH / 2, drawW, drawH);
+            targetCtx.restore();
+        }
+
+        // 5. KIRAAN DETIK, BUNYI SHUTTER & TANGKAP GAMBAR
+        function playShutterSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.13);
+            } catch (e) {}
+        }
+
+        function triggerCapture() {
+            const btn = document.getElementById('btn-shutter');
+            btn.disabled = true;
+            const overlay = document.getElementById('countdown-overlay');
+            const numEl = document.getElementById('countdown-number');
+
+            let count = 3;
+            numEl.textContent = count;
+            overlay.classList.remove('hidden');
+
+            const timer = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    numEl.textContent = count;
+                } else {
+                    clearInterval(timer);
+                    overlay.classList.add('hidden');
+                    executeFinalCapture();
+                    btn.disabled = false;
+                }
+            }, 900);
+        }
+
+        function executeFinalCapture() {
+            const flash = document.getElementById('flash-overlay');
+            flash.classList.remove('flash-active');
+            void flash.offsetWidth;
+            flash.classList.add('flash-active');
+            playShutterSound();
+
+            drawCompositedFrame();
+
+            const now = new Date();
+            const timestamp = now.getFullYear().toString() +
+                String(now.getMonth() + 1).padStart(2, '0') +
+                String(now.getDate()).padStart(2, '0') + '_' +
+                String(now.getHours()).padStart(2, '0') +
+                String(now.getMinutes()).padStart(2, '0') +
+                String(now.getSeconds()).padStart(2, '0');
+            const baseName = `SEGORA2026_${state.sizeId}_${timestamp}`;
+            const filename = `${baseName}.jpg`;
+            state.lastCapturedBaseName = baseName;
+            state.lastCapturedFilename = filename;
+            state.lastCapturedPngUrl = canvas.toDataURL('image/png');
+            state.lastCapturedJpgUrl = canvas.toDataURL('image/jpeg', 0.96);
+
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    showToast("Gagal memproses gambar. Sila cuba semula.");
+                    return;
+                }
+                state.lastCapturedBlob = blob;
+                if (state.lastObjectUrl) {
+                    URL.revokeObjectURL(state.lastObjectUrl);
+                }
+                const url = URL.createObjectURL(blob);
+                state.lastObjectUrl = url;
+                document.getElementById('final-result-image').src = url;
+                updateExportFormatLabel();
+
+                if (state.isIOS) {
+                    document.getElementById('ios-save-hint').classList.remove('hidden');
+                } else {
+                    document.getElementById('ios-save-hint').classList.add('hidden');
+                }
+
+                cancelAnimationFrame(state.animFrameId);
+                switchScreen('screen-result');
+
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 75, spread: 65, origin: { y: 0.6 } });
+                }
+
+                // Hantar salinan optimum ke Google Drive di latar belakang tanpa memperlahankan peranti
+                queueForGoogleDrive(canvas, filename);
+
+            }, 'image/jpeg', 0.96);
+        }
+
+        // 6. PENYIMPANAN PERANTI PELBAGAI FORMAT (JPG, PNG, PDF, WORD, POWERPOINT)
+        function updateExportFormatLabel() {
+            const fmtSelect = document.getElementById('export-format-select');
+            const fmt = fmtSelect ? fmtSelect.value : 'jpg';
+            const extMap = { jpg: 'JPG', png: 'PNG', pdf: 'PDF', doc: 'Word (.doc)', ppt: 'PowerPoint (.ppt)' };
+            const fileExtMap = { jpg: 'jpg', png: 'png', pdf: 'pdf', doc: 'doc', ppt: 'ppt' };
+
+            const btnLabel = document.getElementById('btn-download-label');
+            const fileDisplay = document.getElementById('result-filename-display');
+            if (btnLabel) {
+                btnLabel.textContent = (state.isIOS && fmt === 'jpg')
+                    ? 'Simpan ke Foto (JPG)'
+                    : `Muat Turun Hasil (${extMap[fmt] || 'JPG'})`;
+            }
+            if (fileDisplay && state.lastCapturedBaseName) {
+                fileDisplay.textContent = `${state.lastCapturedBaseName}.${fileExtMap[fmt] || 'jpg'}`;
+            }
+        }
+
+        function triggerBlobDownload(blob, downloadName) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = downloadName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 5000);
+        }
+
+        function generateSinglePagePDFBlob(jpegDataUrl, imgW, imgH) {
+            const base64Str = jpegDataUrl.split(',')[1];
+            const binaryStr = atob(base64Str);
+            const imgLen = binaryStr.length;
+            const imgBytes = new Uint8Array(imgLen);
+            for (let i = 0; i < imgLen; i++) imgBytes[i] = binaryStr.charCodeAt(i);
+
+            const isPotret = imgH >= imgW;
+            const pageW = isPotret ? 595 : 842;
+            const pageH = isPotret ? 842 : 595;
+            const scale = Math.min((pageW - 40) / imgW, (pageH - 40) / imgH);
+            const drawW = (imgW * scale).toFixed(2);
+            const drawH = (imgH * scale).toFixed(2);
+            const drawX = ((pageW - drawW) / 2).toFixed(2);
+            const drawY = ((pageH - drawH) / 2).toFixed(2);
+
+            const enc = new TextEncoder();
+            const chunks = [];
+            const offsets = [0];
+            let bytePos = 0;
+
+            const pushStr = (s) => {
+                const b = enc.encode(s);
+                chunks.push(b);
+                bytePos += b.length;
+            };
+            const pushBytes = (b) => {
+                chunks.push(b);
+                bytePos += b.length;
+            };
+
+            pushStr("%PDF-1.4\n");
+            offsets.push(bytePos);
+            pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+            offsets.push(bytePos);
+            pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+            offsets.push(bytePos);
+            pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+            offsets.push(bytePos);
+            pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n`);
+            pushBytes(imgBytes);
+            pushStr("\nendstream\nendobj\n");
+
+            const contentStream = `q\n${drawW} 0 0 ${drawH} ${drawX} ${drawY} cm\n/Im0 Do\nQ\n`;
+            offsets.push(bytePos);
+            pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+
+            const xrefPos = bytePos;
+            pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+            for (let i = 1; i < offsets.length; i++) {
+                pushStr(String(offsets[i]).padStart(10, '0') + " 00000 n \n");
+            }
+            pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+            return new Blob(chunks, { type: 'application/pdf' });
+        }
+
+        async function downloadSelectedFormat() {
+            if (!state.lastCapturedBlob) return;
+            const fmtSelect = document.getElementById('export-format-select');
+            const fmt = fmtSelect ? fmtSelect.value : 'jpg';
+            const baseName = state.lastCapturedBaseName || 'SEGORA2026_hasil';
+
+            if (fmt === 'jpg') {
+                const file = new File([state.lastCapturedBlob], `${baseName}.jpg`, { type: 'image/jpeg' });
+                if (state.isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: state.eventTitle || 'Photobooth Majlis Gemilang SEGORA'
+                        });
+                        return;
+                    } catch (err) {}
+                }
+                triggerBlobDownload(state.lastCapturedBlob, `${baseName}.jpg`);
+                showToast("Gambar JPG sedang dimuat turun!");
+            } 
+            else if (fmt === 'png') {
+                canvas.toBlob((pngBlob) => {
+                    triggerBlobDownload(pngBlob, `${baseName}.png`);
+                    showToast("Gambar PNG Ultra Jelas sedang dimuat turun!");
+                }, 'image/png');
+            } 
+            else if (fmt === 'pdf') {
+                const pdfBlob = generateSinglePagePDFBlob(state.lastCapturedJpgUrl, canvas.width, canvas.height);
+                triggerBlobDownload(pdfBlob, `${baseName}.pdf`);
+                showToast("Dokumen PDF sedia cetak sedang dimuat turun!");
+            } 
+            else if (fmt === 'doc') {
+                const isPotret = canvas.height >= canvas.width;
+                const imgMaxW = isPotret ? '540' : '760';
+                const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                    <head><meta charset='utf-8'><title>${state.eventTitle}</title></head>
+                    <body style="text-align:center; font-family: Arial, sans-serif; margin: 20px;">
+                        <h2 style="margin-bottom:4px;">${state.eventTitle}</h2>
+                        ${state.schoolName ? `<p style="margin-top:0; color:#475569; font-weight:bold;">${state.schoolName}</p>` : ''}
+                        <img src="${state.lastCapturedJpgUrl}" width="${imgMaxW}" style="max-width:100%; height:auto;" />
+                    </body></html>`;
+                const docBlob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
+                triggerBlobDownload(docBlob, `${baseName}.doc`);
+                showToast("Fail Microsoft Word (.doc) sedang dimuat turun!");
+            } 
+            else if (fmt === 'ppt') {
+                const isPotret = canvas.height >= canvas.width;
+                const imgMaxW = isPotret ? '420' : '780';
+                const pptHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:p='urn:schemas-microsoft-com:office:powerpoint' xmlns='http://www.w3.org/TR/REC-html40'>
+                    <head><meta charset='utf-8'><title>${state.eventTitle}</title></head>
+                    <body style="text-align:center; background:#0f172a; color:#fef08a; font-family: Arial, sans-serif; padding: 20px;">
+                        <h2 style="margin-bottom:6px;">${state.eventTitle}</h2>
+                        <img src="${state.lastCapturedJpgUrl}" width="${imgMaxW}" style="max-width:95%; height:auto;" />
+                    </body></html>`;
+                const pptBlob = new Blob(['\ufeff', pptHtml], { type: 'application/vnd.ms-powerpoint' });
+                triggerBlobDownload(pptBlob, `${baseName}.ppt`);
+                showToast("Slaid Microsoft PowerPoint (.ppt) sedang dimuat turun!");
+            }
+        }
+
+        // 6. PENYIMPANAN PERANTI (IPHONE SHARE SHEET & MUAT TURUN BIASA)
+        async function downloadOrSharePhoto() {
+            if (!state.lastCapturedBlob) return;
+            const file = new File([state.lastCapturedBlob], state.lastCapturedFilename, { type: 'image/jpeg' });
+
+            if (state.isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: 'Photobooth Majlis Gemilang SEGORA 2026'
+                    });
+                    return;
+                } catch (err) {
+                    console.log("Share dibatalkan atau gagal:", err);
+                }
+            }
+
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(state.lastCapturedBlob);
+            a.download = state.lastCapturedFilename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast("Gambar Skrin Penuh UHD sedang dimuat turun!");
+        }
+
+        async function shareToWhatsApp() {
+            if (!state.lastCapturedBlob) return;
+            const file = new File([state.lastCapturedBlob], state.lastCapturedFilename, { type: 'image/jpeg' });
+            const shareText = `Kenangan ${state.eventTitle}, SK Randagong Ranau! ✨🏆 ${APP_CONFIG.EVENT_HASHTAG}`;
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: 'SK Randagong 2026',
+                        text: shareText
+                    });
+                    return;
+                } catch (e) {}
+            }
+            window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+        }
+
+        // 7. BARISAN SIMPANAN LUAR TALIAN (INDEXEDDB) & GOOGLE DRIVE
+        const DB_NAME = 'SEGORA2026_OfflineQueue';
+        const STORE_NAME = 'pendingPhotos';
+
+        function openUploadDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject('IndexedDB tidak disokong');
+                const req = indexedDB.open(DB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function queueForGoogleDrive(sourceCanvas, filename) {
+            try {
+                // Cipta salinan ringan (maksimum 1280px) khusus untuk sandaran awan supaya 20+ pengguna serentak tidak jem
+                const maxCloudDim = 1280;
+                const scale = Math.min(1, maxCloudDim / Math.max(sourceCanvas.width, sourceCanvas.height));
+                const cloudCan = document.createElement('canvas');
+                cloudCan.width = Math.round(sourceCanvas.width * scale);
+                cloudCan.height = Math.round(sourceCanvas.height * scale);
+                cloudCan.getContext('2d').drawImage(sourceCanvas, 0, 0, cloudCan.width, cloudCan.height);
+
+                const base64Data = cloudCan.toDataURL('image/jpeg', 0.85).split(',')[1];
+                const db = await openUploadDB();
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).add({ filename, base64Data, timestamp: Date.now() });
+                tx.oncomplete = () => {
+                    // Lengahkan sedikit secara rawak (0.2s - 2.5s) bagi mengelakkan pertembungan trafik jika 20+ orang tekan serentak
+                    const randomJitter = 200 + Math.floor(Math.random() * 2300);
+                    setTimeout(processUploadQueue, randomJitter);
+                };
+            } catch (e) {
+                console.warn("Barisan awan dilangkau:", e);
+            }
+        }
+
+        async function processUploadQueue() {
+            if (state.isUploadingQueue) return;
+            const dot = document.getElementById('cloud-status-dot');
+            const text = document.getElementById('cloud-status-text');
+
+            if (!navigator.onLine) {
+                if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500";
+                if (text) text.textContent = "Tiada internet - Menunggu sambungan...";
+                return;
+            }
+
+            state.isUploadingQueue = true;
+            try {
+                const db = await openUploadDB();
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const store = tx.objectStore(STORE_NAME);
+                const allReq = store.getAll();
+
+                allReq.onsuccess = async () => {
+                    try {
+                        const items = allReq.result;
+                        if (items.length === 0) {
+                            if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                            if (text) text.textContent = "Disimpan ke Drive ✓";
+                            state.isUploadingQueue = false;
+                            return;
+                        }
+
+                        if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
+                        if (text) text.textContent = `Menyimpan ke awan (${items.length})...`;
+
+                        for (const item of items) {
+                            try {
+                                const controller = new AbortController();
+                                const timeoutId = setTimeout(() => controller.abort(), 15000);
+                                const response = await fetch(APP_CONFIG.GOOGLE_SCRIPT_URL, {
+                                    method: 'POST',
+                                    signal: controller.signal,
+                                    body: JSON.stringify({
+                                        filename: item.filename,
+                                        mimeType: 'image/jpeg',
+                                        imageBase64: item.base64Data
+                                    })
+                                });
+                                clearTimeout(timeoutId);
+                                if (response.ok) {
+                                    const delTx = db.transaction(STORE_NAME, 'readwrite');
+                                    delTx.objectStore(STORE_NAME).delete(item.id);
+                                }
+                            } catch (err) {
+                                if (dot) dot.className = "w-2 h-2 rounded-full bg-red-500";
+                                if (text) text.textContent = "Ralat muat naik - Cuba sebentar lagi";
+                                state.isUploadingQueue = false;
+                                return;
+                            }
+                        }
+
+                        if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                        if (text) text.textContent = "Disimpan ke Drive ✓";
+                    } finally {
+                        state.isUploadingQueue = false;
+                    }
+                };
+                allReq.onerror = () => {
+                    state.isUploadingQueue = false;
+                };
+            } catch (e) {
+                state.isUploadingQueue = false;
+            }
+        }
+
+        window.addEventListener('online', processUploadQueue);
+        window.addEventListener('offline', () => {
+            const dot = document.getElementById('cloud-status-dot');
+            const text = document.getElementById('cloud-status-text');
+            if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500";
+            if (text) text.textContent = "Mod Luar Talian (Offline)";
+        });
+
+        // 8. PEMASANGAN APLIKASI (PWA) & NAVIGASI SKRIN
+        function setupPWAManifest() {
+            const hasLogo = !!(assets.logo && assets.logo.src);
+            const manifest = {
+                name: "Photobooth Majlis Gemilang SEGORA 2026",
+                short_name: "SEGORA 2026",
+                start_url: ".",
+                display: "standalone",
+                background_color: "#f8fafc",
+                theme_color: "#0f172a",
+                icons: hasLogo ? [{
+                    src: assets.logo.src,
+                    sizes: "192x192",
+                    type: "image/png"
+                }] : []
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            state.deferredInstallPrompt = e;
+            const installBtn = document.getElementById('btn-install-pwa');
+            if (installBtn) installBtn.classList.remove('hidden');
+        });
+
+        async function installPWA() {
+            if (!state.deferredInstallPrompt) return;
+            state.deferredInstallPrompt.prompt();
+            const { outcome } = await state.deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                const installBtn = document.getElementById('btn-install-pwa');
+                if (installBtn) installBtn.classList.add('hidden');
+            }
+            state.deferredInstallPrompt = null;
+        }
+
+        function switchScreen(screenId) {
+            ['screen-home', 'screen-camera', 'screen-result'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function goHome() {
+            cancelAnimationFrame(state.animFrameId);
+            if (state.stream) {
+                state.stream.getTracks().forEach(t => t.stop());
+                state.stream = null;
+            }
+            switchScreen('screen-home');
+        }
+
+        function retakePhoto() {
+            switchScreen('screen-camera');
+            renderLoop();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 3000);
+        }
+
+        // Permulaan Aplikasi
+        window.onload = () => {
+            initDefaultAssets();
+            setTheme(state.theme);
+            setFrameStyle(state.frameStyle);
+            const iosTip = document.getElementById('ios-install-tip');
+            if (state.isIOS && !window.navigator.standalone && iosTip) {
+                iosTip.classList.remove('hidden');
+            }
+            processUploadQueue();
+        };
+    </script>
+</body>
+</html>
