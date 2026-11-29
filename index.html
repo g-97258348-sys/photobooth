@@ -777,14 +777,44 @@
             reader.onload = (e) => {
                 const img = new Image();
                 img.onload = () => {
-                    state.schoolLogoImg = img;
-                    const previewEl = document.getElementById("home-logo-preview");
-                    if (previewEl) {
-                        previewEl.innerHTML = `<img src="${e.target.result}" alt="Logo" class="w-full h-full object-contain">`;
-                    }
-                    document.getElementById("clear-logo-btn")?.classList.remove("hidden");
-                    invalidateFrameCache();
-                    showToast("Logo berjaya dimasukkan ke dalam bingkai!");
+                    // Buang latar belakang putih/kotak supaya HANYA logo sekolah sahaja yang terpapar
+                    const c = document.createElement("canvas");
+                    c.width = img.naturalWidth || img.width;
+                    c.height = img.naturalHeight || img.height;
+                    const cx = c.getContext("2d");
+                    cx.drawImage(img, 0, 0, c.width, c.height);
+
+                    try {
+                        const imgData = cx.getImageData(0, 0, c.width, c.height);
+                        const d = imgData.data;
+                        // Sampel warna bucu atas kiri sebagai warna latar logo
+                        const bgR = d[0], bgG = d[1], bgB = d[2], bgA = d[3];
+                        if (bgA > 200) {
+                            for (let i = 0; i < d.length; i += 4) {
+                                const r = d[i], g = d[i + 1], b = d[i + 2];
+                                const diffBg = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+                                const isNearWhite = r > 232 && g > 232 && b > 232;
+                                if (diffBg < 55 || isNearWhite) {
+                                    d[i + 3] = 0; // Jadikan lutsinar sepenuhnya
+                                }
+                            }
+                            cx.putImageData(imgData, 0, 0);
+                        }
+                    } catch (err) {}
+
+                    const cleanDataUrl = c.toDataURL("image/png");
+                    const cleanImg = new Image();
+                    cleanImg.onload = () => {
+                        state.schoolLogoImg = cleanImg;
+                        const previewEl = document.getElementById("home-logo-preview");
+                        if (previewEl) {
+                            previewEl.innerHTML = `<img src="${cleanDataUrl}" alt="Logo" class="w-full h-full object-contain">`;
+                        }
+                        document.getElementById("clear-logo-btn")?.classList.remove("hidden");
+                        invalidateFrameCache();
+                        showToast("Logo sekolah tanpa latar belakang berjaya dipasang!");
+                    };
+                    cleanImg.src = cleanDataUrl;
                 };
                 img.src = e.target.result;
             };
@@ -1188,41 +1218,95 @@
             ctxTarget.restore();
         }
 
-        function drawLaurelBranch(ctxTarget, cx, cy, scale, flipX) {
-            ctxTarget.save();
-            ctxTarget.translate(cx, cy);
-            if (flipX) ctxTarget.scale(-1, 1);
-            ctxTarget.scale(scale, scale);
+        // Melukis Satu Mahkota Diraja Emas 3D Bercahaya di Tengah-Tengah Bawah
+        function drawRoyalCrown3D(fCtx, cx, cy, s) {
+            fCtx.save();
+            fCtx.translate(cx, cy);
 
-            ctxTarget.strokeStyle = "#f59e0b";
-            ctxTarget.lineWidth = 5;
-            ctxTarget.beginPath();
-            ctxTarget.moveTo(15, 72);
-            ctxTarget.quadraticCurveTo(-55, 10, -18, -78);
-            ctxTarget.stroke();
+            // Cahaya halo lembut di belakang mahkota
+            const halo = fCtx.createRadialGradient(0, -s * 0.1, 2, 0, -s * 0.1, s * 1.15);
+            halo.addColorStop(0, "rgba(254, 240, 138, 0.75)");
+            halo.addColorStop(0.55, "rgba(245, 158, 11, 0.25)");
+            halo.addColorStop(1, "rgba(245, 158, 11, 0)");
+            fCtx.fillStyle = halo;
+            fCtx.beginPath();
+            fCtx.arc(0, -s * 0.1, s * 1.15, 0, Math.PI * 2);
+            fCtx.fill();
 
-            for (let i = 0; i < 8; i++) {
-                const t = i / 7;
-                const lx = 10 - 44 * Math.sin(t * Math.PI * 0.88);
-                const ly = 64 - t * 134;
-                ctxTarget.save();
-                ctxTarget.translate(lx, ly);
-                ctxTarget.rotate(-0.45 - t * 0.35);
+            // Baldu dalam mahkota (merah diraja / ungu gelap)
+            fCtx.fillStyle = "#581c87";
+            fCtx.beginPath();
+            fCtx.moveTo(-s * 0.62, s * 0.28);
+            fCtx.quadraticCurveTo(-s * 0.72, -s * 0.22, -s * 0.28, -s * 0.34);
+            fCtx.quadraticCurveTo(0, -s * 0.48, s * 0.28, -s * 0.34);
+            fCtx.quadraticCurveTo(s * 0.72, -s * 0.22, s * 0.62, s * 0.28);
+            fCtx.closePath();
+            fCtx.fill();
 
-                const lg = ctxTarget.createLinearGradient(-16, -6, 18, 6);
-                lg.addColorStop(0, "#fef08a");
-                lg.addColorStop(0.5, "#f59e0b");
-                lg.addColorStop(1, "#92400e");
-                ctxTarget.fillStyle = lg;
-                ctxTarget.beginPath();
-                ctxTarget.ellipse(0, 0, 17, 6.5, 0, 0, Math.PI * 2);
-                ctxTarget.fill();
-                ctxTarget.strokeStyle = "#451a03";
-                ctxTarget.lineWidth = 1;
-                ctxTarget.stroke();
-                ctxTarget.restore();
-            }
-            ctxTarget.restore();
+            // Puncak-puncak mahkota emas 3D
+            const crownGrad = fCtx.createLinearGradient(-s * 0.85, -s * 0.55, s * 0.85, s * 0.38);
+            crownGrad.addColorStop(0, "#fef9c3");
+            crownGrad.addColorStop(0.3, "#fde047");
+            crownGrad.addColorStop(0.65, "#f59e0b");
+            crownGrad.addColorStop(1, "#92400e");
+
+            fCtx.fillStyle = crownGrad;
+            fCtx.strokeStyle = "#451a03";
+            fCtx.lineWidth = 2.5;
+            fCtx.beginPath();
+            fCtx.moveTo(-s * 0.68, s * 0.28);
+            fCtx.lineTo(-s * 0.86, -s * 0.26);
+            fCtx.lineTo(-s * 0.42, s * 0.02);
+            fCtx.lineTo(-s * 0.34, -s * 0.44);
+            fCtx.lineTo(-s * 0.12, -s * 0.04);
+            fCtx.lineTo(0, -s * 0.58);
+            fCtx.lineTo(s * 0.12, -s * 0.04);
+            fCtx.lineTo(s * 0.34, -s * 0.44);
+            fCtx.lineTo(s * 0.42, s * 0.02);
+            fCtx.lineTo(s * 0.86, -s * 0.26);
+            fCtx.lineTo(s * 0.68, s * 0.28);
+            fCtx.closePath();
+            fCtx.fill();
+            fCtx.stroke();
+
+            // Mutiara & permata di setiap hujung puncak mahkota
+            const tips = [
+                [-s * 0.86, -s * 0.28, s * 0.065],
+                [-s * 0.34, -s * 0.46, s * 0.075],
+                [0, -s * 0.61, s * 0.095],
+                [s * 0.34, -s * 0.46, s * 0.075],
+                [s * 0.86, -s * 0.28, s * 0.065]
+            ];
+            tips.forEach(([tx, ty, tr]) => {
+                fCtx.fillStyle = "#fef9c3";
+                fCtx.beginPath();
+                fCtx.arc(tx, ty, tr, 0, Math.PI * 2);
+                fCtx.fill();
+                fCtx.stroke();
+            });
+
+            // Gelang tapak mahkota berpermata delima & zamrud
+            fCtx.fillStyle = crownGrad;
+            fCtx.beginPath();
+            fCtx.roundRect(-s * 0.72, s * 0.22, s * 1.44, s * 0.2, 6);
+            fCtx.fill();
+            fCtx.stroke();
+
+            const gems = [
+                [-s * 0.44, "#38bdf8"],
+                [-s * 0.22, "#10b981"],
+                [0, "#e11d48"],
+                [s * 0.22, "#10b981"],
+                [s * 0.44, "#38bdf8"]
+            ];
+            gems.forEach(([gx, gCol]) => {
+                fCtx.fillStyle = gCol;
+                fCtx.beginPath();
+                fCtx.arc(gx, s * 0.32, s * 0.055, 0, Math.PI * 2);
+                fCtx.fill();
+            });
+
+            fCtx.restore();
         }
 
         // Melukis jalur tenunan tradisional (Borneo / Songket / Batik) berjalur berlian
@@ -1695,30 +1779,33 @@
             fCtx.restore();
 
             // 4. LENCANA TAJUK MEWAH BERTINGKAT DI BAHAGIAN ATAS (HEADER)
-            const centerX = W * 0.5;
-            const laurelScale = Math.max(0.65, unit / 860);
-            drawLaurelBranch(fCtx, W * 0.20, win.y * 0.44, laurelScale, false);
-            drawLaurelBranch(fCtx, W * 0.80, win.y * 0.44, laurelScale, true);
+            const hasLogo = Boolean(state.schoolLogoImg);
+            const centerX = hasLogo ? W * 0.565 : W * 0.5;
+            const laurelScale = Math.max(0.60, (unit / 860) * (hasLogo ? 0.88 : 1.0));
+            drawLaurelBranch(fCtx, hasLogo ? W * 0.28 : W * 0.20, win.y * 0.44, laurelScale, false);
+            drawLaurelBranch(fCtx, hasLogo ? W * 0.85 : W * 0.80, win.y * 0.44, laurelScale, true);
 
             // Topi Graduasi 3D di atas kiri tajuk (jika latar akademik/pentas/asal)
             if (state.bgMode === "none" || state.bgMode === "perpustakaan_3d" || state.bgMode === "pentas_graduasi_3d" || state.bgMode === "dewan_songket_3d") {
-                drawGraduationCap3D(fCtx, W * 0.27, win.y * 0.14, unit * 0.09);
+                drawGraduationCap3D(fCtx, hasLogo ? W * 0.34 : W * 0.27, win.y * 0.14, unit * 0.085);
             }
 
-            // Logo Sekolah / Organisasi di sudut kiri atas (dikemas kini supaya tidak bertindih dengan tajuk!)
+            // Logo Sekolah / Organisasi di sudut kiri atas (HANYA logo lutsinar tanpa kotak latar & bebas pertindihan!)
             if (state.schoolLogoImg) {
-                const logoSize = Math.round(win.y * 0.28);
+                const maxLogoDim = Math.round(win.y * 0.34);
+                const natW = state.schoolLogoImg.naturalWidth || state.schoolLogoImg.width || 100;
+                const natH = state.schoolLogoImg.naturalHeight || state.schoolLogoImg.height || 100;
+                const scaleLogo = Math.min(maxLogoDim / natW, maxLogoDim / natH);
+                const drawLW = Math.round(natW * scaleLogo);
+                const drawLH = Math.round(natH * scaleLogo);
                 const lx = Math.round(W * 0.055);
-                const ly = Math.round(win.y * 0.34);
+                const ly = Math.round(win.y * 0.30);
+
                 fCtx.save();
-                fCtx.fillStyle = "rgba(255,255,255,0.92)";
-                fCtx.strokeStyle = "#fde047";
-                fCtx.lineWidth = 3;
-                fCtx.beginPath();
-                fCtx.arc(lx + logoSize / 2, ly + logoSize / 2, logoSize * 0.54, 0, Math.PI * 2);
-                fCtx.fill();
-                fCtx.stroke();
-                fCtx.drawImage(state.schoolLogoImg, lx, ly, logoSize, logoSize);
+                // Bayang lembut di sekeliling bentuk logo sahaja (tiada bulatan/kotak latar)
+                fCtx.shadowColor = "rgba(0, 0, 0, 0.75)";
+                fCtx.shadowBlur = 10;
+                fCtx.drawImage(state.schoolLogoImg, lx, ly, drawLW, drawLH);
                 fCtx.restore();
             }
 
@@ -1739,10 +1826,10 @@
             fCtx.fillText(firstWord, centerX, win.y * 0.15);
 
             // Baris 2: Tajuk Utama Emas 3D Besar
-            const maxMainW = W * 0.56;
-            let mainSize = Math.round(win.y * 0.21);
+            const maxMainW = hasLogo ? W * 0.46 : W * 0.56;
+            let mainSize = Math.round(win.y * 0.205);
             fCtx.font = `900 ${mainSize}px '${state.eventFont}', serif`;
-            while (fCtx.measureText(restTitle.toUpperCase()).width > maxMainW && mainSize > 18) {
+            while (fCtx.measureText(restTitle.toUpperCase()).width > maxMainW && mainSize > 16) {
                 mainSize -= 2;
                 fCtx.font = `900 ${mainSize}px '${state.eventFont}', serif`;
             }
@@ -1755,7 +1842,8 @@
 
             // Baris 3: Reben Berlian Berbucu Tajam untuk Nama Sekolah / Subtajuk
             const subLabel = (state.schoolName || "TAHUN 2026").toUpperCase();
-            const diaW = Math.min(W * 0.54, Math.max(W * 0.34, fCtx.measureText(subLabel).width * 0.65 + 70));
+            const maxDiaW = hasLogo ? W * 0.46 : W * 0.54;
+            const diaW = Math.min(maxDiaW, Math.max(W * 0.32, fCtx.measureText(subLabel).width * 0.65 + 64));
             const diaH = Math.round(win.y * 0.155);
             const diaY = win.y * 0.50;
 
@@ -1788,59 +1876,59 @@
             drawOpenBook3D(fCtx, centerX, win.y * 0.64, unit * 0.055);
 
             const yearW = W * 0.44;
-            const yearH = Math.round(win.y * 0.135);
-            const yearY = win.y * 0.77;
-            fCtx.save();
-            const yGrad = fCtx.createLinearGradient(centerX - yearW / 2, yearY, centerX + yearW / 2, yearY);
-            yGrad.addColorStop(0, "#b45309");
-            yGrad.addColorStop(0.5, "#fde047");
-            yGrad.addColorStop(1, "#b45309");
-            fCtx.fillStyle = yGrad;
-            fCtx.beginPath();
-            fCtx.roundRect(centerX - yearW / 2, yearY - yearH / 2, yearW, yearH, 6);
-            fCtx.fill();
-
-            fCtx.fillStyle = "#1e1b4b";
-            fCtx.textAlign = "center";
-            fCtx.textBaseline = "middle";
-            fCtx.font = `900 ${Math.round(yearH * 0.62)}px 'Cinzel', serif`;
-            fCtx.fillText("TAHUN 2026", centerX, yearY + 1);
-
-            // Moto kecil di bawah reben tahun
-            fCtx.fillStyle = "#fef9c3";
-            fCtx.font = `700 ${Math.round(win.y * 0.068)}px 'Montserrat', sans-serif`;
-            fCtx.fillText("— BERILMU BERBAKTI —", centerX, win.y * 0.895);
-            fCtx.restore();
-
-            // 5. BAHAGIAN BAWAH MEWAH (FOOTER: PANEL TENUNAN + BINTANG + SEPANDUK REBEN EMAS)
+            // 5. BAHAGIAN BAWAH MEWAH (FOOTER: RIBEN MENJALAR + MAHKOTA DI TENGAH-TENGAH + SEPANDUK EMAS)
             const footerTop = win.y + win.h;
             const footerH = H - footerTop;
 
-            // Panel tenunan tengah dengan dedaun laurel & 3 bintang emas di atas sepanduk
+            // Riben Emas Menjalar & Beralun dari Kiri ke Kanan Merentasi Bahagian Bawah Tingkap
+            fCtx.save();
+            // Lapisan riben sutera ungu/tema melingkar di belakang
+            const silkFlowGrad = fCtx.createLinearGradient(0, footerTop - footerH * 0.2, W, footerTop + footerH * 0.5);
+            silkFlowGrad.addColorStop(0, theme.primary);
+            silkFlowGrad.addColorStop(0.5, "#9333ea");
+            silkFlowGrad.addColorStop(1, theme.secondary);
+            fCtx.fillStyle = silkFlowGrad;
+            fCtx.beginPath();
+            fCtx.moveTo(0, footerTop - footerH * 0.22);
+            fCtx.bezierCurveTo(W * 0.28, footerTop + footerH * 0.28, W * 0.72, footerTop - footerH * 0.26, W, footerTop + footerH * 0.12);
+            fCtx.lineTo(W, footerTop + footerH * 0.48);
+            fCtx.bezierCurveTo(W * 0.72, footerTop + footerH * 0.08, W * 0.28, footerTop + footerH * 0.56, 0, footerTop + footerH * 0.14);
+            fCtx.closePath();
+            fCtx.fill();
+
+            // Riben Emas Metalik Menjalar Beralun (Flowing Gold Ribbon)
+            const flowGoldGrad = fCtx.createLinearGradient(0, footerTop, W, footerTop + footerH * 0.35);
+            flowGoldGrad.addColorStop(0, "#b45309");
+            flowGoldGrad.addColorStop(0.25, "#fde047");
+            flowGoldGrad.addColorStop(0.5, "#fef9c3");
+            flowGoldGrad.addColorStop(0.75, "#f59e0b");
+            flowGoldGrad.addColorStop(1, "#92400e");
+
+            fCtx.fillStyle = flowGoldGrad;
+            fCtx.strokeStyle = "#451a03";
+            fCtx.lineWidth = 2.5;
+            fCtx.beginPath();
+            fCtx.moveTo(0, footerTop + footerH * 0.02);
+            fCtx.bezierCurveTo(W * 0.30, footerTop + footerH * 0.42, W * 0.68, footerTop - footerH * 0.18, W, footerTop - footerH * 0.26);
+            fCtx.lineTo(W, footerTop - footerH * 0.08);
+            fCtx.bezierCurveTo(W * 0.68, footerTop + footerH * 0.02, W * 0.30, footerTop + footerH * 0.58, 0, footerTop + footerH * 0.20);
+            fCtx.closePath();
+            fCtx.fill();
+            fCtx.stroke();
+            fCtx.restore();
+
+            // Panel tenunan tengah & Satu Mahkota Diraja Emas 3D di tengah-tengah bawah
             const patchW = W * 0.34;
-            const patchH = footerH * 0.36;
-            const patchY = footerTop + footerH * 0.18;
+            const patchH = footerH * 0.34;
+            const patchY = footerTop + footerH * 0.22;
             drawEthnicWovenStrip(fCtx, centerX, patchY, patchW, patchH, 0, theme);
 
-            // 3 Bintang Emas di atas panel tengah bawah
-            const drawMiniStar = (sx, sy, sr) => {
-                fCtx.save();
-                fCtx.translate(sx, sy);
-                fCtx.fillStyle = "#fde047";
-                fCtx.beginPath();
-                for (let i = 0; i < 10; i++) {
-                    const r = (i % 2 === 0) ? sr : sr * 0.42;
-                    const a = (i * Math.PI) / 5 - Math.PI / 2;
-                    if (i === 0) fCtx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-                    else fCtx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-                }
-                fCtx.closePath();
-                fCtx.fill();
-                fCtx.restore();
-            };
-            drawMiniStar(centerX - unit * 0.045, footerTop - unit * 0.008, unit * 0.016);
-            drawMiniStar(centerX, footerTop - unit * 0.016, unit * 0.022);
-            drawMiniStar(centerX + unit * 0.045, footerTop - unit * 0.008, unit * 0.016);
+            // Ranting dedaun emas mengapit Mahkota di tengah-tengah
+            drawLaurelBranch(fCtx, centerX - unit * 0.095, footerTop + footerH * 0.04, laurelScale * 0.52, false);
+            drawLaurelBranch(fCtx, centerX + unit * 0.095, footerTop + footerH * 0.04, laurelScale * 0.52, true);
+
+            // Satu Mahkota Diraja Emas 3D tepat di tengah-tengah atas panel bawah
+            drawRoyalCrown3D(fCtx, centerX, footerTop + footerH * 0.02, unit * 0.062);
 
             // Sepanduk Reben Emas Melengkung 3D di Bahagian Paling Bawah
             const bannerW = W * 0.78;
