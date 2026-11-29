@@ -1143,46 +1143,47 @@
         }
 
         /* ============================================================================
-           PENJANA BINGKAI MEWAH 3D DINAMIK (MENGIKUT CONTOH RUJUKAN & JENIS LATAR)
+           PENJANA BINGKAI MEWAH 3D DINAMIK (MENGIKUT CONTOH POSTER RUJUKAN)
            ============================================================================ */
         function getPhotoWindowRect(W, H) {
             const isLandscape = W > H;
             if (isLandscape) {
                 return {
-                    x: Math.round(W * 0.05),
-                    y: Math.round(H * 0.23),
-                    w: Math.round(W * 0.90),
-                    h: Math.round(H * 0.635),
-                    r: Math.round(Math.min(W, H) * 0.05)
+                    x: Math.round(W * 0.065),
+                    y: Math.round(H * 0.255),
+                    w: Math.round(W * 0.87),
+                    h: Math.round(H * 0.595),
+                    r: Math.round(Math.min(W, H) * 0.085)
                 };
             }
             return {
-                x: Math.round(W * 0.058),
-                y: Math.round(H * 0.225),
-                w: Math.round(W * 0.884),
-                h: Math.round(H * 0.64),
-                r: Math.round(Math.min(W, H) * 0.068)
+                x: Math.round(W * 0.072),
+                y: Math.round(H * 0.252),
+                w: Math.round(W * 0.856),
+                h: Math.round(H * 0.605),
+                r: Math.round(Math.min(W, H) * 0.115)
             };
         }
 
         function drawLensFlare(ctxTarget, fx, fy, radius) {
             ctxTarget.save();
             const g = ctxTarget.createRadialGradient(fx, fy, 0, fx, fy, radius);
-            g.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-            g.addColorStop(0.25, "rgba(253, 224, 71, 0.65)");
+            g.addColorStop(0, "rgba(255, 255, 255, 1)");
+            g.addColorStop(0.22, "rgba(253, 224, 71, 0.85)");
+            g.addColorStop(0.55, "rgba(245, 158, 11, 0.32)");
             g.addColorStop(1, "rgba(253, 224, 71, 0)");
             ctxTarget.fillStyle = g;
             ctxTarget.beginPath();
             ctxTarget.arc(fx, fy, radius, 0, Math.PI * 2);
             ctxTarget.fill();
 
-            ctxTarget.strokeStyle = "rgba(255, 255, 255, 0.85)";
-            ctxTarget.lineWidth = Math.max(2, radius * 0.06);
+            ctxTarget.strokeStyle = "rgba(255, 255, 255, 0.92)";
+            ctxTarget.lineWidth = Math.max(2, radius * 0.055);
             ctxTarget.beginPath();
-            ctxTarget.moveTo(fx - radius * 1.2, fy);
-            ctxTarget.lineTo(fx + radius * 1.2, fy);
-            ctxTarget.moveTo(fx, fy - radius * 1.2);
-            ctxTarget.lineTo(fx, fy + radius * 1.2);
+            ctxTarget.moveTo(fx - radius * 1.35, fy);
+            ctxTarget.lineTo(fx + radius * 1.35, fy);
+            ctxTarget.moveTo(fx, fy - radius * 1.35);
+            ctxTarget.lineTo(fx, fy + radius * 1.35);
             ctxTarget.stroke();
             ctxTarget.restore();
         }
@@ -1194,176 +1195,416 @@
             ctxTarget.scale(scale, scale);
 
             ctxTarget.strokeStyle = "#f59e0b";
-            ctxTarget.lineWidth = 4;
+            ctxTarget.lineWidth = 5;
             ctxTarget.beginPath();
-            ctxTarget.moveTo(0, 50);
-            ctxTarget.quadraticCurveTo(-35, 0, -10, -55);
+            ctxTarget.moveTo(15, 72);
+            ctxTarget.quadraticCurveTo(-55, 10, -18, -78);
             ctxTarget.stroke();
 
-            for (let i = 0; i < 6; i++) {
-                const t = i / 5;
-                const lx = -15 * Math.sin(t * Math.PI);
-                const ly = 42 - t * 88;
+            for (let i = 0; i < 8; i++) {
+                const t = i / 7;
+                const lx = 10 - 44 * Math.sin(t * Math.PI * 0.88);
+                const ly = 64 - t * 134;
                 ctxTarget.save();
                 ctxTarget.translate(lx, ly);
-                ctxTarget.rotate(-0.5 - t * 0.3);
-                const lg = ctxTarget.createLinearGradient(0, 0, 22, -10);
-                lg.addColorStop(0, "#fde047");
-                lg.addColorStop(1, "#b45309");
+                ctxTarget.rotate(-0.45 - t * 0.35);
+
+                const lg = ctxTarget.createLinearGradient(-16, -6, 18, 6);
+                lg.addColorStop(0, "#fef08a");
+                lg.addColorStop(0.5, "#f59e0b");
+                lg.addColorStop(1, "#92400e");
                 ctxTarget.fillStyle = lg;
                 ctxTarget.beginPath();
-                ctxTarget.ellipse(10, 0, 12, 5, 0, 0, Math.PI * 2);
+                ctxTarget.ellipse(0, 0, 17, 6.5, 0, 0, Math.PI * 2);
                 ctxTarget.fill();
+                ctxTarget.strokeStyle = "#451a03";
+                ctxTarget.lineWidth = 1;
+                ctxTarget.stroke();
                 ctxTarget.restore();
             }
             ctxTarget.restore();
         }
 
-        // Hiasan dinamik mengikut jenis latar belakang (bukan piala semata-mata!)
+        // Melukis jalur tenunan tradisional (Borneo / Songket / Batik) berjalur berlian
+        function drawEthnicWovenStrip(fCtx, x, y, w, h, angleRad, theme) {
+            fCtx.save();
+            fCtx.translate(x, y);
+            fCtx.rotate(angleRad);
+
+            // Asas jalur merah/tema & emas
+            fCtx.fillStyle = "#7f1d1d";
+            fCtx.fillRect(-w / 2, -h / 2, w, h);
+
+            fCtx.strokeStyle = "#fde047";
+            fCtx.lineWidth = Math.max(2, h * 0.1);
+            fCtx.strokeRect(-w / 2, -h / 2, w, h);
+
+            // Corak berlian berulang di dalam jalur tenunan
+            const cell = h * 0.72;
+            const cols = Math.ceil(w / cell) + 2;
+            for (let i = -cols / 2; i <= cols / 2; i++) {
+                const cx = i * cell;
+                fCtx.fillStyle = (Math.abs(Math.round(i)) % 2 === 0) ? "#fde047" : "#ffffff";
+                fCtx.beginPath();
+                fCtx.moveTo(cx, -cell * 0.38);
+                fCtx.lineTo(cx + cell * 0.38, 0);
+                fCtx.lineTo(cx, cell * 0.38);
+                fCtx.lineTo(cx - cell * 0.38, 0);
+                fCtx.closePath();
+                fCtx.fill();
+
+                fCtx.fillStyle = theme.primary;
+                fCtx.beginPath();
+                fCtx.arc(cx, 0, cell * 0.12, 0, Math.PI * 2);
+                fCtx.fill();
+            }
+            fCtx.restore();
+        }
+
+        // Melukis Topi Graduasi 3D di atas kiri tajuk
+        function drawGraduationCap3D(fCtx, cx, cy, s) {
+            fCtx.save();
+            fCtx.translate(cx, cy);
+            fCtx.rotate(-0.18);
+
+            // Tapak topi
+            const capBase = fCtx.createLinearGradient(-s * 0.5, 0, s * 0.5, s * 0.45);
+            capBase.addColorStop(0, "#581c87");
+            capBase.addColorStop(1, "#1e1b4b");
+            fCtx.fillStyle = capBase;
+            fCtx.beginPath();
+            fCtx.moveTo(-s * 0.42, s * 0.1);
+            fCtx.quadraticCurveTo(0, s * 0.38, s * 0.42, s * 0.1);
+            fCtx.lineTo(s * 0.36, s * 0.42);
+            fCtx.quadraticCurveTo(0, s * 0.62, -s * 0.36, s * 0.42);
+            fCtx.closePath();
+            fCtx.fill();
+            fCtx.strokeStyle = "#fbbf24";
+            fCtx.lineWidth = 2.5;
+            fCtx.stroke();
+
+            // Papan atas (mortarboard)
+            const boardGrad = fCtx.createLinearGradient(-s * 0.85, -s * 0.2, s * 0.85, s * 0.25);
+            boardGrad.addColorStop(0, "#c084fc");
+            boardGrad.addColorStop(0.5, "#6b21a8");
+            boardGrad.addColorStop(1, "#3b0764");
+            fCtx.fillStyle = boardGrad;
+            fCtx.beginPath();
+            fCtx.moveTo(0, -s * 0.28);
+            fCtx.lineTo(s * 0.88, s * 0.04);
+            fCtx.lineTo(0, s * 0.32);
+            fCtx.lineTo(-s * 0.88, s * 0.04);
+            fCtx.closePath();
+            fCtx.fill();
+            fCtx.strokeStyle = "#fde047";
+            fCtx.lineWidth = 3;
+            fCtx.stroke();
+
+            // Jumbai emas (tassel)
+            fCtx.strokeStyle = "#fde047";
+            fCtx.lineWidth = 3.5;
+            fCtx.beginPath();
+            fCtx.moveTo(0, 0);
+            fCtx.lineTo(-s * 0.52, s * 0.16);
+            fCtx.lineTo(-s * 0.56, s * 0.56);
+            fCtx.stroke();
+            fCtx.fillStyle = "#f59e0b";
+            fCtx.beginPath();
+            fCtx.arc(-s * 0.56, s * 0.58, s * 0.09, 0, Math.PI * 2);
+            fCtx.fill();
+
+            fCtx.restore();
+        }
+
+        // Melukis Buku Terbuka Bercahaya di bawah sub-tajuk
+        function drawOpenBook3D(fCtx, cx, cy, s) {
+            fCtx.save();
+            fCtx.translate(cx, cy);
+
+            const glow = fCtx.createRadialGradient(0, -s * 0.1, 2, 0, -s * 0.1, s * 0.85);
+            glow.addColorStop(0, "rgba(254, 240, 138, 0.75)");
+            glow.addColorStop(1, "rgba(254, 240, 138, 0)");
+            fCtx.fillStyle = glow;
+            fCtx.beginPath();
+            fCtx.arc(0, -s * 0.1, s * 0.85, 0, Math.PI * 2);
+            fCtx.fill();
+
+            // Helaian kiri & kanan
+            fCtx.fillStyle = "#fef9c3";
+            fCtx.strokeStyle = "#92400e";
+            fCtx.lineWidth = 2;
+            fCtx.beginPath();
+            fCtx.moveTo(0, s * 0.16);
+            fCtx.quadraticCurveTo(-s * 0.42, -s * 0.04, -s * 0.78, s * 0.08);
+            fCtx.lineTo(-s * 0.72, -s * 0.22);
+            fCtx.quadraticCurveTo(-s * 0.36, -s * 0.32, 0, -s * 0.12);
+            fCtx.quadraticCurveTo(s * 0.36, -s * 0.32, s * 0.72, -s * 0.22);
+            fCtx.lineTo(s * 0.78, s * 0.08);
+            fCtx.quadraticCurveTo(s * 0.42, -s * 0.04, 0, s * 0.16);
+            fCtx.closePath();
+            fCtx.fill();
+            fCtx.stroke();
+            fCtx.restore();
+        }
+
+        // Hiasan 3D Dinamik Mengikut Jenis Latar Belakang (Piala / Bunga / Gunung / KLCC / Planet / Buah)
         function drawThemedFrameOrnaments(fCtx, W, H, win, theme) {
             const bg = state.bgMode;
             const unit = Math.min(W, H);
 
-            // Tentukan kategori hiasan berdasarkan latar belakang
             const isFloralBatik = (bg === "batik_bunga_3d" || bg === "taman_bunga_raya_3d" || bg === "rimba_flora_3d");
             const isNatureMountain = (bg === "air_terjun_3d" || bg === "sawah_gunung_3d" || bg === "pantai_lautan_3d");
             const isSkyline = (bg === "klcc_malam_3d");
             const isCosmos = (bg === "kosmos_planet_3d");
             const isFruit = (bg === "jamuan_buah_3d");
 
-            // 1. Hiasan Sudut Atas Kanan & Kiri Bawah
-            const drawHibiscusCluster = (cx, cy, s) => {
+            // Fungsi Trofi Kristal Bintang 3D Bertingkat Tinggi (Seperti Contoh Sudut Kiri Bawah)
+            const drawTallCrystalStarTrophy = (cx, cy, s) => {
+                fCtx.save();
+                fCtx.translate(cx, cy);
+
+                // Bayang lembut di bawah tapak
+                fCtx.fillStyle = "rgba(0,0,0,0.55)";
+                fCtx.beginPath();
+                fCtx.ellipse(0, s * 0.85, s * 0.48, s * 0.12, 0, 0, Math.PI * 2);
+                fCtx.fill();
+
+                // Tapak bertingkat hitam & emas
+                const baseG = fCtx.createLinearGradient(-s * 0.42, s * 0.45, s * 0.42, s * 0.85);
+                baseG.addColorStop(0, "#fde047");
+                baseG.addColorStop(0.3, "#1e1b4b");
+                baseG.addColorStop(0.7, "#f59e0b");
+                baseG.addColorStop(1, "#090d16");
+                fCtx.fillStyle = baseG;
+                fCtx.beginPath();
+                fCtx.roundRect(-s * 0.42, s * 0.62, s * 0.84, s * 0.22, 6);
+                fCtx.fill();
+                fCtx.strokeStyle = "#fde047";
+                fCtx.lineWidth = 2.5;
+                fCtx.stroke();
+
+                fCtx.beginPath();
+                fCtx.roundRect(-s * 0.32, s * 0.44, s * 0.64, s * 0.2, 5);
+                fCtx.fill();
+                fCtx.stroke();
+
+                // Tiang kristal V berlapis ungu & emas
+                const crystG = fCtx.createLinearGradient(-s * 0.35, -s * 0.45, s * 0.35, s * 0.45);
+                crystG.addColorStop(0, "#ffffff");
+                crystG.addColorStop(0.35, "#c084fc");
+                crystG.addColorStop(0.7, theme.primary);
+                crystG.addColorStop(1, "#fbbf24");
+                fCtx.fillStyle = crystG;
+                fCtx.beginPath();
+                fCtx.moveTo(-s * 0.16, s * 0.44);
+                fCtx.lineTo(-s * 0.36, -s * 0.36);
+                fCtx.lineTo(0, -s * 0.52);
+                fCtx.lineTo(s * 0.36, -s * 0.36);
+                fCtx.lineTo(s * 0.16, s * 0.44);
+                fCtx.closePath();
+                fCtx.fill();
+                fCtx.strokeStyle = "#fef08a";
+                fCtx.lineWidth = 3;
+                fCtx.stroke();
+
+                // Garis faset kristal tengah
+                fCtx.beginPath();
+                fCtx.moveTo(0, -s * 0.52);
+                fCtx.lineTo(0, s * 0.44);
+                fCtx.stroke();
+
+                // Bintang emas 3D di puncak kristal
+                fCtx.save();
+                fCtx.translate(0, -s * 0.56);
+                fCtx.fillStyle = "#fde047";
+                fCtx.strokeStyle = "#92400e";
+                fCtx.lineWidth = 2;
+                fCtx.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const r = (i % 2 === 0) ? s * 0.26 : s * 0.11;
+                    const a = (i * Math.PI) / 5 - Math.PI / 2;
+                    if (i === 0) fCtx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                    else fCtx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                }
+                fCtx.closePath();
+                fCtx.fill();
+                fCtx.stroke();
+                fCtx.restore();
+
+                fCtx.restore();
+            };
+
+            // Piala Emas di atas Buku & Pingat (Sudut Atas Kanan Header)
+            const drawGoldCupWithBooks = (cx, cy, s) => {
+                fCtx.save();
+                fCtx.translate(cx, cy);
+
+                // Tindanan 2 buah buku
+                fCtx.fillStyle = "#dc2626";
+                fCtx.strokeStyle = "#fde047";
+                fCtx.lineWidth = 2;
+                fCtx.beginPath();
+                fCtx.roundRect(-s * 0.52, s * 0.34, s * 1.04, s * 0.18, 6);
+                fCtx.fill();
+                fCtx.stroke();
+
+                fCtx.fillStyle = "#1d4ed8";
+                fCtx.beginPath();
+                fCtx.roundRect(-s * 0.46, s * 0.16, s * 0.92, s * 0.18, 6);
+                fCtx.fill();
+                fCtx.stroke();
+
+                // Piala Emas 3D
+                const cupG = fCtx.createLinearGradient(-s * 0.35, -s * 0.55, s * 0.35, s * 0.16);
+                cupG.addColorStop(0, "#fef9c3");
+                cupG.addColorStop(0.45, "#f59e0b");
+                cupG.addColorStop(1, "#92400e");
+                fCtx.fillStyle = cupG;
+
+                // Tapak & batang piala
+                fCtx.fillRect(-s * 0.22, s * 0.04, s * 0.44, s * 0.12);
+                fCtx.fillRect(-s * 0.07, -s * 0.16, s * 0.14, s * 0.22);
+
+                // Mangkuk piala
+                fCtx.beginPath();
+                fCtx.moveTo(-s * 0.34, -s * 0.52);
+                fCtx.lineTo(s * 0.34, -s * 0.52);
+                fCtx.quadraticCurveTo(s * 0.28, -s * 0.12, 0, -s * 0.12);
+                fCtx.quadraticCurveTo(-s * 0.28, -s * 0.12, -s * 0.34, -s * 0.52);
+                fCtx.closePath();
+                fCtx.fill();
+                fCtx.stroke();
+
+                // Pemegang kiri & kanan
+                fCtx.strokeStyle = "#fde047";
+                fCtx.lineWidth = 3.5;
+                fCtx.beginPath();
+                fCtx.arc(-s * 0.34, -s * 0.36, s * 0.14, Math.PI * 0.5, Math.PI * 1.5);
+                fCtx.stroke();
+                fCtx.beginPath();
+                fCtx.arc(s * 0.34, -s * 0.36, s * 0.14, -Math.PI * 0.5, Math.PI * 0.5);
+                fCtx.stroke();
+
+                fCtx.restore();
+            };
+
+            const drawHibiscusBouquet = (cx, cy, s) => {
                 fCtx.save();
                 fCtx.translate(cx, cy);
                 for (let p = 0; p < 5; p++) {
                     fCtx.rotate((Math.PI * 2) / 5);
                     const pg = fCtx.createLinearGradient(0, 0, 0, -s);
                     pg.addColorStop(0, "#fbbf24");
-                    pg.addColorStop(0.5, "#f43f5e");
+                    pg.addColorStop(0.45, "#e11d48");
                     pg.addColorStop(1, "#fde047");
                     fCtx.fillStyle = pg;
                     fCtx.beginPath();
-                    fCtx.ellipse(0, -s * 0.52, s * 0.32, s * 0.52, 0, 0, Math.PI * 2);
+                    fCtx.ellipse(0, -s * 0.52, s * 0.34, s * 0.54, 0, 0, Math.PI * 2);
                     fCtx.fill();
+                    fCtx.strokeStyle = "#fef08a";
+                    fCtx.lineWidth = 1.5;
+                    fCtx.stroke();
                 }
                 fCtx.fillStyle = "#fef08a";
                 fCtx.beginPath();
-                fCtx.arc(0, 0, s * 0.16, 0, Math.PI * 2);
+                fCtx.arc(0, 0, s * 0.18, 0, Math.PI * 2);
                 fCtx.fill();
                 fCtx.restore();
             };
 
-            const drawCrystalTrophy = (cx, cy, s) => {
-                fCtx.save();
-                fCtx.translate(cx, cy);
-                // Tapak trofi
-                fCtx.fillStyle = "#1e1b4b";
-                fCtx.beginPath();
-                fCtx.roundRect(-s * 0.36, s * 0.25, s * 0.72, s * 0.25, 6);
-                fCtx.fill();
-                fCtx.strokeStyle = "#fbbf24";
-                fCtx.lineWidth = 3;
-                fCtx.stroke();
-
-                // Badan kristal
-                const cg = fCtx.createLinearGradient(-s * 0.3, -s * 0.5, s * 0.3, s * 0.25);
-                cg.addColorStop(0, "#fde047");
-                cg.addColorStop(0.5, theme.primary);
-                cg.addColorStop(1, "#f59e0b");
-                fCtx.fillStyle = cg;
-                fCtx.beginPath();
-                fCtx.moveTo(-s * 0.22, s * 0.25);
-                fCtx.lineTo(-s * 0.34, -s * 0.42);
-                fCtx.lineTo(0, -s * 0.58);
-                fCtx.lineTo(s * 0.34, -s * 0.42);
-                fCtx.lineTo(s * 0.22, s * 0.25);
-                fCtx.closePath();
-                fCtx.fill();
-                fCtx.stroke();
-                fCtx.restore();
-            };
-
-            const drawMountainSun = (cx, cy, s) => {
+            const drawMountainGold = (cx, cy, s) => {
                 fCtx.save();
                 fCtx.translate(cx, cy);
                 fCtx.fillStyle = "#fde047";
                 fCtx.beginPath();
-                fCtx.arc(0, -s * 0.15, s * 0.35, 0, Math.PI * 2);
+                fCtx.arc(0, -s * 0.18, s * 0.38, 0, Math.PI * 2);
                 fCtx.fill();
-                fCtx.fillStyle = "#b45309";
+                const mg = fCtx.createLinearGradient(0, -s * 0.3, 0, s * 0.45);
+                mg.addColorStop(0, "#fef3c7");
+                mg.addColorStop(0.5, "#d97706");
+                mg.addColorStop(1, "#451a03");
+                fCtx.fillStyle = mg;
                 fCtx.beginPath();
-                fCtx.moveTo(-s * 0.55, s * 0.35);
-                fCtx.lineTo(-s * 0.15, -s * 0.25);
-                fCtx.lineTo(s * 0.12, -s * 0.15);
-                fCtx.lineTo(s * 0.55, s * 0.35);
+                fCtx.moveTo(-s * 0.65, s * 0.45);
+                fCtx.lineTo(-s * 0.18, -s * 0.32);
+                fCtx.lineTo(s * 0.15, -s * 0.18);
+                fCtx.lineTo(s * 0.65, s * 0.45);
                 fCtx.closePath();
                 fCtx.fill();
                 fCtx.restore();
             };
 
-            const drawTwinTowersIcon = (cx, cy, s) => {
+            const drawKLCCGold = (cx, cy, s) => {
                 fCtx.save();
                 fCtx.translate(cx, cy);
                 fCtx.fillStyle = "#fde047";
-                fCtx.fillRect(-s * 0.32, -s * 0.45, s * 0.2, s * 0.8);
-                fCtx.fillRect(s * 0.12, -s * 0.45, s * 0.2, s * 0.8);
-                fCtx.fillRect(-s * 0.15, -s * 0.05, s * 0.3, s * 0.08);
+                fCtx.strokeStyle = "#78350f";
+                fCtx.lineWidth = 2;
+                fCtx.fillRect(-s * 0.36, -s * 0.55, s * 0.22, s * 1.0);
+                fCtx.strokeRect(-s * 0.36, -s * 0.55, s * 0.22, s * 1.0);
+                fCtx.fillRect(s * 0.14, -s * 0.55, s * 0.22, s * 1.0);
+                fCtx.strokeRect(s * 0.14, -s * 0.55, s * 0.22, s * 1.0);
+                fCtx.fillRect(-s * 0.16, -s * 0.05, s * 0.32, s * 0.1);
                 fCtx.restore();
             };
 
-            const drawPlanetIcon = (cx, cy, s) => {
+            const drawPlanetGold = (cx, cy, s) => {
                 fCtx.save();
                 fCtx.translate(cx, cy);
                 fCtx.fillStyle = "#f59e0b";
                 fCtx.beginPath();
-                fCtx.arc(0, 0, s * 0.32, 0, Math.PI * 2);
+                fCtx.arc(0, 0, s * 0.36, 0, Math.PI * 2);
                 fCtx.fill();
                 fCtx.strokeStyle = "#fef08a";
-                fCtx.lineWidth = 4;
+                fCtx.lineWidth = 5;
                 fCtx.beginPath();
-                fCtx.ellipse(0, 0, s * 0.58, s * 0.18, -0.35, 0, Math.PI * 2);
+                fCtx.ellipse(0, 0, s * 0.68, s * 0.2, -0.35, 0, Math.PI * 2);
                 fCtx.stroke();
                 fCtx.restore();
             };
 
-            const drawGoldenPineapple = (cx, cy, s) => {
+            const drawPineappleGold = (cx, cy, s) => {
                 fCtx.save();
                 fCtx.translate(cx, cy);
-                fCtx.fillStyle = "#15803d";
+                fCtx.fillStyle = "#16a34a";
                 fCtx.beginPath();
-                fCtx.moveTo(0, -s * 0.55);
-                fCtx.lineTo(-s * 0.2, -s * 0.2);
-                fCtx.lineTo(s * 0.2, -s * 0.2);
+                fCtx.moveTo(0, -s * 0.65);
+                fCtx.lineTo(-s * 0.24, -s * 0.22);
+                fCtx.lineTo(s * 0.24, -s * 0.22);
                 fCtx.closePath();
                 fCtx.fill();
                 fCtx.fillStyle = "#f59e0b";
                 fCtx.beginPath();
-                fCtx.ellipse(0, s * 0.12, s * 0.26, s * 0.36, 0, 0, Math.PI * 2);
+                fCtx.ellipse(0, s * 0.16, s * 0.3, s * 0.42, 0, 0, Math.PI * 2);
                 fCtx.fill();
                 fCtx.restore();
             };
 
-            const leftCornerX = win.x + unit * 0.07;
-            const bottomCornerY = win.y + win.h - unit * 0.04;
-            const topRightX = W - win.x - unit * 0.06;
-            const topRightY = win.y - unit * 0.05;
+            // Kedudukan hiasan utama di kiri bawah & kanan atas
+            const leftTrophyX = win.x + unit * 0.095;
+            const leftTrophyY = win.y + win.h - unit * 0.045;
+            const rightHeaderX = W - win.x - unit * 0.065;
+            const rightHeaderY = win.y * 0.58;
 
             if (isFloralBatik) {
-                drawHibiscusCluster(leftCornerX, bottomCornerY, unit * 0.075);
-                drawHibiscusCluster(topRightX, topRightY, unit * 0.06);
+                drawHibiscusBouquet(leftTrophyX, leftTrophyY, unit * 0.11);
+                drawHibiscusBouquet(rightHeaderX, rightHeaderY, unit * 0.085);
             } else if (isNatureMountain) {
-                drawMountainSun(leftCornerX, bottomCornerY, unit * 0.08);
-                drawHibiscusCluster(topRightX, topRightY, unit * 0.055);
+                drawMountainGold(leftTrophyX, leftTrophyY, unit * 0.11);
+                drawHibiscusBouquet(rightHeaderX, rightHeaderY, unit * 0.075);
             } else if (isSkyline) {
-                drawTwinTowersIcon(leftCornerX, bottomCornerY, unit * 0.085);
+                drawKLCCGold(leftTrophyX, leftTrophyY, unit * 0.115);
+                drawKLCCGold(rightHeaderX, rightHeaderY, unit * 0.075);
             } else if (isCosmos) {
-                drawPlanetIcon(leftCornerX, bottomCornerY, unit * 0.085);
+                drawPlanetGold(leftTrophyX, leftTrophyY, unit * 0.115);
+                drawPlanetGold(rightHeaderX, rightHeaderY, unit * 0.075);
             } else if (isFruit) {
-                drawGoldenPineapple(leftCornerX, bottomCornerY, unit * 0.085);
+                drawPineappleGold(leftTrophyX, leftTrophyY, unit * 0.115);
+                drawPineappleGold(rightHeaderX, rightHeaderY, unit * 0.075);
             } else {
-                // Lalai (Akademik / Pentas / Kamera Asal): Trofi Kristal Bintang 3D
-                drawCrystalTrophy(leftCornerX, bottomCornerY, unit * 0.085);
-                drawHibiscusCluster(topRightX, topRightY, unit * 0.05);
+                // Lalai (Akademik / Pentas / Kamera Asal): Trofi Kristal Tinggi & Piala Emas di atas Buku
+                drawTallCrystalStarTrophy(leftTrophyX, leftTrophyY, unit * 0.135);
+                drawGoldCupWithBooks(rightHeaderX, rightHeaderY, unit * 0.088);
             }
         }
 
@@ -1376,7 +1617,6 @@
             fCan.height = H;
             const fCtx = fCan.getContext("2d");
 
-            // Jika pengguna memuat naik bingkai PNG sendiri
             if (state.customFrameImg) {
                 fCtx.drawImage(state.customFrameImg, 0, 0, W, H);
                 frameCacheKey = key;
@@ -1388,38 +1628,41 @@
             const win = getPhotoWindowRect(W, H);
             const unit = Math.min(W, H);
 
-            // 1. Latar Belakang Bingkai Mewah (Gradient Tema)
-            const bgGrad = fCtx.createLinearGradient(0, 0, W, H);
-            bgGrad.addColorStop(0, theme.secondary);
-            bgGrad.addColorStop(0.5, theme.primary);
-            bgGrad.addColorStop(1, theme.secondary);
-            fCtx.fillStyle = bgGrad;
+            // 1. LATAR BELAKANG BINGKAI MEWAH: GELAP BERCAHAYA + GELOMBANG SATIN 3D
+            const baseGrad = fCtx.createRadialGradient(W * 0.5, win.y * 0.45, unit * 0.05, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+            baseGrad.addColorStop(0, theme.primary);
+            baseGrad.addColorStop(0.42, theme.secondary);
+            baseGrad.addColorStop(1, "#090614");
+            fCtx.fillStyle = baseGrad;
             fCtx.fillRect(0, 0, W, H);
 
-            // Corak Tekstur Tenunan / Batik Halus pada Bingkai
+            // Gelombang Lipatan Kain Satin & Jalur Emas Bercahaya (3D Silk Waves)
             fCtx.save();
-            fCtx.strokeStyle = "rgba(251, 191, 36, 0.14)";
-            fCtx.lineWidth = 2;
-            const step = Math.round(unit * 0.045);
-            for (let gx = 0; gx < W; gx += step) {
-                for (let gy = 0; gy < H; gy += step) {
-                    fCtx.strokeRect(gx + 4, gy + 4, step - 8, step - 8);
-                }
+            for (let wIdx = 0; wIdx < 5; wIdx++) {
+                const waveGrad = fCtx.createLinearGradient(0, H * (0.15 * wIdx), W, H * (0.25 * wIdx + 0.3));
+                waveGrad.addColorStop(0, "rgba(251, 191, 36, 0.0)");
+                waveGrad.addColorStop(0.5, wIdx % 2 === 0 ? "rgba(251, 191, 36, 0.22)" : "rgba(192, 132, 252, 0.18)");
+                waveGrad.addColorStop(1, "rgba(0, 0, 0, 0.0)");
+                fCtx.fillStyle = waveGrad;
+                fCtx.beginPath();
+                fCtx.moveTo(0, H * (0.18 * wIdx));
+                fCtx.bezierCurveTo(W * 0.35, H * (0.18 * wIdx - 0.12), W * 0.65, H * (0.18 * wIdx + 0.16), W, H * (0.18 * wIdx + 0.04));
+                fCtx.lineTo(W, H * (0.18 * wIdx + 0.14));
+                fCtx.bezierCurveTo(W * 0.65, H * (0.18 * wIdx + 0.26), W * 0.35, H * (0.18 * wIdx - 0.02), 0, H * (0.18 * wIdx + 0.08));
+                fCtx.closePath();
+                fCtx.fill();
             }
             fCtx.restore();
 
-            // Jalur Hiasan Sudut Etnik / Batik di Bahagian Atas & Bawah
-            fCtx.save();
-            const stripGrad = fCtx.createLinearGradient(0, 0, W, 0);
-            stripGrad.addColorStop(0, "#b45309");
-            stripGrad.addColorStop(0.5, "#fde047");
-            stripGrad.addColorStop(1, "#b45309");
-            fCtx.fillStyle = stripGrad;
-            fCtx.fillRect(0, 0, W, unit * 0.014);
-            fCtx.fillRect(0, H - unit * 0.014, W, unit * 0.014);
-            fCtx.restore();
+            // Jalur Tenunan Etnik / Batik Diagonal di Sudut Atas Kiri & Bawah Kanan (Seperti Contoh!)
+            drawEthnicWovenStrip(fCtx, W * 0.08, H * 0.04, unit * 0.36, unit * 0.055, -0.68, theme);
+            drawEthnicWovenStrip(fCtx, W * 0.88, H * 0.88, unit * 0.45, unit * 0.075, -0.78, theme);
 
-            // 2. POTONG TINGKAP FOTO DI TENGAH DENGAN TAJAM (TIADA JALUR PUTIH!)
+            // Lengkungan Hiasan Tenunan di Bahu Atas Tingkap Foto
+            drawEthnicWovenStrip(fCtx, W * 0.16, win.y - unit * 0.015, unit * 0.24, unit * 0.036, -0.32, theme);
+            drawEthnicWovenStrip(fCtx, W * 0.84, win.y - unit * 0.015, unit * 0.24, unit * 0.036, 0.32, theme);
+
+            // 2. POTONG TINGKAP FOTO BERBUCU BULAT DENGAN TAJAM (ZERO WHITE GLOW STRIP)
             fCtx.save();
             fCtx.globalCompositeOperation = "destination-out";
             fCtx.beginPath();
@@ -1427,129 +1670,242 @@
             fCtx.fill();
             fCtx.restore();
 
-            // 3. BINGKAI LOGAM EMAS BERKEMBAR 3D DI SEKELILING TINGKAP FOTO
+            // 3. BINGKAI LOGAM EMAS 3D TEBAL BERKEMBAR DI SEKELILING TINGKAP FOTO
             fCtx.save();
             const goldRim = fCtx.createLinearGradient(win.x, win.y, win.x + win.w, win.y + win.h);
-            goldRim.addColorStop(0, "#fde047");
-            goldRim.addColorStop(0.25, "#b45309");
-            goldRim.addColorStop(0.5, "#fef9c3");
-            goldRim.addColorStop(0.75, "#d97706");
+            goldRim.addColorStop(0, "#fef08a");
+            goldRim.addColorStop(0.2, "#b45309");
+            goldRim.addColorStop(0.5, "#ffffff");
+            goldRim.addColorStop(0.8, "#d97706");
             goldRim.addColorStop(1, "#fde047");
 
-            // Sempadan dalam bertemu tepat pada tepi tingkap foto
+            // Garis sempadan dalam tepat di pinggir tingkap
             fCtx.strokeStyle = goldRim;
-            fCtx.lineWidth = Math.max(6, unit * 0.013);
+            fCtx.lineWidth = Math.max(8, unit * 0.016);
             fCtx.beginPath();
             fCtx.roundRect(win.x, win.y, win.w, win.h, win.r);
             fCtx.stroke();
 
-            // Sempadan luar berkembar
-            const padOuter = Math.max(8, unit * 0.016);
-            fCtx.lineWidth = Math.max(3, unit * 0.006);
+            // Garis sempadan luar berkembar
+            const padOuter = Math.max(10, unit * 0.02);
+            fCtx.lineWidth = Math.max(4, unit * 0.008);
             fCtx.beginPath();
-            fCtx.roundRect(win.x - padOuter, win.y - padOuter, win.w + padOuter * 2, win.h + padOuter * 2, win.r + padOuter * 0.6);
+            fCtx.roundRect(win.x - padOuter, win.y - padOuter, win.w + padOuter * 2, win.h + padOuter * 2, win.r + padOuter * 0.55);
             fCtx.stroke();
             fCtx.restore();
 
-            // 4. LENCANA TAJUK UTAMA DI BAHAGIAN ATAS (HEADER)
-            const headerCenterY = win.y * 0.5;
-            const laurelScale = Math.max(0.55, unit / 950);
-            drawLaurelBranch(fCtx, W * 0.16, headerCenterY, laurelScale, false);
-            drawLaurelBranch(fCtx, W * 0.84, headerCenterY, laurelScale, true);
+            // 4. LENCANA TAJUK MEWAH BERTINGKAT DI BAHAGIAN ATAS (HEADER)
+            const centerX = W * 0.5;
+            const laurelScale = Math.max(0.65, unit / 860);
+            drawLaurelBranch(fCtx, W * 0.20, win.y * 0.44, laurelScale, false);
+            drawLaurelBranch(fCtx, W * 0.80, win.y * 0.44, laurelScale, true);
 
-            // Papar Logo Sekolah / Organisasi jika dimuat naik
-            let textOffsetX = 0;
-            if (state.schoolLogoImg) {
-                const logoSize = Math.round(win.y * 0.44);
-                const lx = Math.round(W * 0.13);
-                const ly = Math.round((win.y - logoSize) * 0.48);
-                fCtx.save();
-                fCtx.drawImage(state.schoolLogoImg, lx, ly, logoSize, logoSize);
-                fCtx.restore();
-                textOffsetX = logoSize * 0.25;
+            // Topi Graduasi 3D di atas kiri tajuk (jika latar akademik/pentas/asal)
+            if (state.bgMode === "none" || state.bgMode === "perpustakaan_3d" || state.bgMode === "pentas_graduasi_3d" || state.bgMode === "dewan_songket_3d") {
+                drawGraduationCap3D(fCtx, W * 0.27, win.y * 0.14, unit * 0.09);
             }
 
-            // Teks Tajuk Utama dengan Kesan Emas 3D
+            // Logo Sekolah / Organisasi di sudut kiri atas (dikemas kini supaya tidak bertindih dengan tajuk!)
+            if (state.schoolLogoImg) {
+                const logoSize = Math.round(win.y * 0.28);
+                const lx = Math.round(W * 0.055);
+                const ly = Math.round(win.y * 0.34);
+                fCtx.save();
+                fCtx.fillStyle = "rgba(255,255,255,0.92)";
+                fCtx.strokeStyle = "#fde047";
+                fCtx.lineWidth = 3;
+                fCtx.beginPath();
+                fCtx.arc(lx + logoSize / 2, ly + logoSize / 2, logoSize * 0.54, 0, Math.PI * 2);
+                fCtx.fill();
+                fCtx.stroke();
+                fCtx.drawImage(state.schoolLogoImg, lx, ly, logoSize, logoSize);
+                fCtx.restore();
+            }
+
+            // Tajuk Utama Bertingkat (Baris 1 Skrip + Baris 2 Emas 3D Besar)
             fCtx.save();
             fCtx.textAlign = "center";
             fCtx.textBaseline = "middle";
-            const maxTitleW = W * 0.68;
-            let titleFontSize = Math.round(win.y * 0.26);
-            fCtx.font = `900 ${titleFontSize}px '${state.eventFont}', serif`;
-            while (fCtx.measureText(state.eventTitle).width > maxTitleW && titleFontSize > 18) {
-                titleFontSize -= 2;
-                fCtx.font = `900 ${titleFontSize}px '${state.eventFont}', serif`;
+
+            const words = state.eventTitle.trim().split(/\s+/);
+            const firstWord = words.length > 1 ? words[0] : "Majlis";
+            const restTitle = words.length > 1 ? words.slice(1).join(" ") : state.eventTitle;
+
+            // Baris 1: Skrip Elegan Putih Bercahaya
+            fCtx.shadowColor = "rgba(0,0,0,0.85)";
+            fCtx.shadowBlur = 8;
+            fCtx.fillStyle = "#ffffff";
+            fCtx.font = `italic 700 ${Math.round(win.y * 0.145)}px 'Great Vibes', 'Playfair Display', cursive`;
+            fCtx.fillText(firstWord, centerX, win.y * 0.15);
+
+            // Baris 2: Tajuk Utama Emas 3D Besar
+            const maxMainW = W * 0.56;
+            let mainSize = Math.round(win.y * 0.21);
+            fCtx.font = `900 ${mainSize}px '${state.eventFont}', serif`;
+            while (fCtx.measureText(restTitle.toUpperCase()).width > maxMainW && mainSize > 18) {
+                mainSize -= 2;
+                fCtx.font = `900 ${mainSize}px '${state.eventFont}', serif`;
             }
+            const tGrad = fCtx.createLinearGradient(0, win.y * 0.24, 0, win.y * 0.42);
+            tGrad.addColorStop(0, "#ffffff");
+            tGrad.addColorStop(0.45, "#fde047");
+            tGrad.addColorStop(1, "#b45309");
+            fCtx.fillStyle = tGrad;
+            fCtx.fillText(restTitle.toUpperCase(), centerX, win.y * 0.33);
 
-            const titleY = state.schoolName ? win.y * 0.36 : win.y * 0.46;
-            fCtx.shadowColor = "rgba(0, 0, 0, 0.75)";
-            fCtx.shadowBlur = 10;
-            fCtx.shadowOffsetY = 4;
+            // Baris 3: Reben Berlian Berbucu Tajam untuk Nama Sekolah / Subtajuk
+            const subLabel = (state.schoolName || "TAHUN 2026").toUpperCase();
+            const diaW = Math.min(W * 0.54, Math.max(W * 0.34, fCtx.measureText(subLabel).width * 0.65 + 70));
+            const diaH = Math.round(win.y * 0.155);
+            const diaY = win.y * 0.50;
 
-            const textGold = fCtx.createLinearGradient(0, titleY - titleFontSize * 0.6, 0, titleY + titleFontSize * 0.6);
-            textGold.addColorStop(0, "#ffffff");
-            textGold.addColorStop(0.45, "#fde047");
-            textGold.addColorStop(1, "#d97706");
-            fCtx.fillStyle = textGold;
-            fCtx.fillText(state.eventTitle, W * 0.5 + textOffsetX, titleY);
+            fCtx.fillStyle = theme.secondary;
+            fCtx.strokeStyle = "#fde047";
+            fCtx.lineWidth = 3;
+            fCtx.beginPath();
+            fCtx.moveTo(centerX - diaW / 2 - 16, diaY);
+            fCtx.lineTo(centerX - diaW / 2, diaY - diaH / 2);
+            fCtx.lineTo(centerX + diaW / 2, diaY - diaH / 2);
+            fCtx.lineTo(centerX + diaW / 2 + 16, diaY);
+            fCtx.lineTo(centerX + diaW / 2, diaY + diaH / 2);
+            fCtx.lineTo(centerX - diaW / 2, diaY + diaH / 2);
+            fCtx.closePath();
+            fCtx.fill();
+            fCtx.stroke();
 
-            // Reben Subtajuk / Nama Sekolah (Jika diisi)
-            if (state.schoolName) {
-                const ribW = Math.min(W * 0.66, Math.max(W * 0.38, fCtx.measureText(state.schoolName).width + 70));
-                const ribH = Math.round(win.y * 0.21);
-                const ribY = win.y * 0.62;
-                fCtx.fillStyle = "rgba(15, 23, 42, 0.85)";
-                fCtx.strokeStyle = "#fbbf24";
-                fCtx.lineWidth = 2.5;
-                fCtx.beginPath();
-                fCtx.roundRect((W - ribW) / 2 + textOffsetX, ribY - ribH / 2, ribW, ribH, ribH / 2);
-                fCtx.fill();
-                fCtx.stroke();
-
-                fCtx.shadowBlur = 0;
-                fCtx.fillStyle = "#fef08a";
-                fCtx.font = `800 ${Math.round(ribH * 0.55)}px 'Montserrat', sans-serif`;
-                fCtx.fillText(state.schoolName.toUpperCase(), W * 0.5 + textOffsetX, ribY);
+            fCtx.shadowBlur = 0;
+            fCtx.fillStyle = "#ffffff";
+            let subSize = Math.round(diaH * 0.58);
+            fCtx.font = `800 ${subSize}px 'Cinzel', sans-serif`;
+            while (fCtx.measureText(subLabel).width > diaW * 0.88 && subSize > 11) {
+                subSize -= 1;
+                fCtx.font = `800 ${subSize}px 'Cinzel', sans-serif`;
             }
+            fCtx.fillText(`✦ ${subLabel} ✦`, centerX, diaY + 1);
             fCtx.restore();
 
-            // 5. SEPANDUK REBEN EMAS MELENGKUNG DI BAHAGIAN BAWAH (FOOTER)
+            // Baris 4: Buku Terbuka Bercahaya & Reben Emas Tahun
+            drawOpenBook3D(fCtx, centerX, win.y * 0.64, unit * 0.055);
+
+            const yearW = W * 0.44;
+            const yearH = Math.round(win.y * 0.135);
+            const yearY = win.y * 0.77;
+            fCtx.save();
+            const yGrad = fCtx.createLinearGradient(centerX - yearW / 2, yearY, centerX + yearW / 2, yearY);
+            yGrad.addColorStop(0, "#b45309");
+            yGrad.addColorStop(0.5, "#fde047");
+            yGrad.addColorStop(1, "#b45309");
+            fCtx.fillStyle = yGrad;
+            fCtx.beginPath();
+            fCtx.roundRect(centerX - yearW / 2, yearY - yearH / 2, yearW, yearH, 6);
+            fCtx.fill();
+
+            fCtx.fillStyle = "#1e1b4b";
+            fCtx.textAlign = "center";
+            fCtx.textBaseline = "middle";
+            fCtx.font = `900 ${Math.round(yearH * 0.62)}px 'Cinzel', serif`;
+            fCtx.fillText("TAHUN 2026", centerX, yearY + 1);
+
+            // Moto kecil di bawah reben tahun
+            fCtx.fillStyle = "#fef9c3";
+            fCtx.font = `700 ${Math.round(win.y * 0.068)}px 'Montserrat', sans-serif`;
+            fCtx.fillText("— BERILMU BERBAKTI —", centerX, win.y * 0.895);
+            fCtx.restore();
+
+            // 5. BAHAGIAN BAWAH MEWAH (FOOTER: PANEL TENUNAN + BINTANG + SEPANDUK REBEN EMAS)
             const footerTop = win.y + win.h;
             const footerH = H - footerTop;
-            const bannerW = W * 0.72;
-            const bannerH = Math.round(footerH * 0.42);
-            const bannerY = footerTop + (footerH - bannerH) * 0.52;
+
+            // Panel tenunan tengah dengan dedaun laurel & 3 bintang emas di atas sepanduk
+            const patchW = W * 0.34;
+            const patchH = footerH * 0.36;
+            const patchY = footerTop + footerH * 0.18;
+            drawEthnicWovenStrip(fCtx, centerX, patchY, patchW, patchH, 0, theme);
+
+            // 3 Bintang Emas di atas panel tengah bawah
+            const drawMiniStar = (sx, sy, sr) => {
+                fCtx.save();
+                fCtx.translate(sx, sy);
+                fCtx.fillStyle = "#fde047";
+                fCtx.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const r = (i % 2 === 0) ? sr : sr * 0.42;
+                    const a = (i * Math.PI) / 5 - Math.PI / 2;
+                    if (i === 0) fCtx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                    else fCtx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+                }
+                fCtx.closePath();
+                fCtx.fill();
+                fCtx.restore();
+            };
+            drawMiniStar(centerX - unit * 0.045, footerTop - unit * 0.008, unit * 0.016);
+            drawMiniStar(centerX, footerTop - unit * 0.016, unit * 0.022);
+            drawMiniStar(centerX + unit * 0.045, footerTop - unit * 0.008, unit * 0.016);
+
+            // Sepanduk Reben Emas Melengkung 3D di Bahagian Paling Bawah
+            const bannerW = W * 0.78;
+            const bannerH = Math.round(footerH * 0.40);
+            const bannerY = footerTop + footerH * 0.48;
 
             fCtx.save();
-            const banGrad = fCtx.createLinearGradient((W - bannerW) / 2, bannerY, (W + bannerW) / 2, bannerY + bannerH);
+            // Ekor reben kiri & kanan
+            fCtx.fillStyle = "#92400e";
+            fCtx.beginPath();
+            fCtx.moveTo(centerX - bannerW / 2 + 12, bannerY + bannerH * 0.25);
+            fCtx.lineTo(centerX - bannerW / 2 - 22, bannerY + bannerH * 0.55);
+            fCtx.lineTo(centerX - bannerW / 2 + 12, bannerY + bannerH * 0.95);
+            fCtx.closePath();
+            fCtx.fill();
+
+            fCtx.beginPath();
+            fCtx.moveTo(centerX + bannerW / 2 - 12, bannerY + bannerH * 0.25);
+            fCtx.lineTo(centerX + bannerW / 2 + 22, bannerY + bannerH * 0.55);
+            fCtx.lineTo(centerX + bannerW / 2 - 12, bannerY + bannerH * 0.95);
+            fCtx.closePath();
+            fCtx.fill();
+
+            // Badan reben emas melengkung
+            const banGrad = fCtx.createLinearGradient(centerX - bannerW / 2, bannerY, centerX + bannerW / 2, bannerY + bannerH);
             banGrad.addColorStop(0, "#b45309");
-            banGrad.addColorStop(0.25, "#fde047");
+            banGrad.addColorStop(0.22, "#fde047");
             banGrad.addColorStop(0.5, "#fef9c3");
-            banGrad.addColorStop(0.75, "#f59e0b");
+            banGrad.addColorStop(0.78, "#f59e0b");
             banGrad.addColorStop(1, "#92400e");
 
             fCtx.fillStyle = banGrad;
             fCtx.strokeStyle = "#451a03";
-            fCtx.lineWidth = 3;
+            fCtx.lineWidth = 3.5;
             fCtx.beginPath();
-            fCtx.roundRect((W - bannerW) / 2, bannerY, bannerW, bannerH, bannerH * 0.45);
+            fCtx.moveTo(centerX - bannerW / 2, bannerY + bannerH * 0.18);
+            fCtx.quadraticCurveTo(centerX, bannerY - bannerH * 0.18, centerX + bannerW / 2, bannerY + bannerH * 0.18);
+            fCtx.lineTo(centerX + bannerW / 2, bannerY + bannerH * 0.88);
+            fCtx.quadraticCurveTo(centerX, bannerY + bannerH * 0.52, centerX - bannerW / 2, bannerY + bannerH * 0.88);
+            fCtx.closePath();
             fCtx.fill();
             fCtx.stroke();
 
-            fCtx.fillStyle = "#290e02";
+            // Teks Sepanduk Bawah
+            fCtx.fillStyle = "#1e1b4b";
             fCtx.textAlign = "center";
             fCtx.textBaseline = "middle";
-            fCtx.font = `900 ${Math.round(bannerH * 0.46)}px 'Cinzel', serif`;
-            const footerLabel = state.schoolName ? `✦ ${state.schoolName.toUpperCase()} ✦` : `✦ KENANGAN INDAH 2026 ✦`;
-            fCtx.fillText(footerLabel, W * 0.5, bannerY + bannerH * 0.52);
+            const bottomText = state.schoolName ? `❖ ${state.schoolName.toUpperCase()} MENJULANG KECEMERLANGAN ❖` : `❖ MENJULANG KECEMERLANGAN 2026 ❖`;
+            let botFontSize = Math.round(bannerH * 0.42);
+            fCtx.font = `900 ${botFontSize}px 'Cinzel', serif`;
+            while (fCtx.measureText(bottomText).width > bannerW * 0.88 && botFontSize > 11) {
+                botFontSize -= 1;
+                fCtx.font = `900 ${botFontSize}px 'Cinzel', serif`;
+            }
+            fCtx.fillText(bottomText, centerX, bannerY + bannerH * 0.36);
             fCtx.restore();
 
-            // 6. HIASAN SUDUT 3D DINAMIK MENGIKUT LATAR BELAKANG
+            // 6. HIASAN SUDUT 3D DINAMIK (TROFI KRISTAL TINGGI / BUNGA / GUNUNG / KLCC MENGIKUT LATAR)
             drawThemedFrameOrnaments(fCtx, W, H, win, theme);
 
-            // 7. KILAUAN CAHAYA (LENS FLARE) PADA BINGKAI EMAS
-            drawLensFlare(fCtx, win.x + win.w * 0.12, win.y, unit * 0.032);
-            drawLensFlare(fCtx, win.x + win.w * 0.88, win.y + win.h, unit * 0.032);
+            // 7. KILAUAN CAHAYA (LENS FLARE) DI BINGKAI KIRI, KANAN, ATAS & BAWAH
+            drawLensFlare(fCtx, win.x, win.y + win.h * 0.32, unit * 0.042);
+            drawLensFlare(fCtx, win.x + win.w, win.y + win.h * 0.32, unit * 0.042);
+            drawLensFlare(fCtx, centerX + W * 0.18, win.y * 0.14, unit * 0.036);
+            drawLensFlare(fCtx, centerX, bannerY + bannerH * 0.65, unit * 0.038);
 
             frameCacheKey = key;
             frameCacheCanvas = fCan;
