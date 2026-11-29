@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Photobooth - Majlis Gemilang SEGORA | SK Randagong</title>
+    <title>Photobooth Digital Rasmi</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Pelbagai Koleksi 55+ Google Fonts (Kaligrafi, Tulisan Tangan, Serif & Moden) -->
@@ -78,7 +78,7 @@
     <script>
         const APP_CONFIG = {
             GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/AKfycby-Fk0DrrVw8JovdxrR_zpjwU2dFE5auJIkbJOcZH4FW43KRQI3woF2scMqN9-wNQLK0Q/exec",
-            EVENT_HASHTAG: "#MajlisGemilangSEGORA2026 #SKRandagong #Ranau"
+            EVENT_HASHTAG: "#PhotoboothRasmi #KenanganIndah"
         };
     </script>
 
@@ -99,7 +99,7 @@
                 </button>
                 <div class="flex items-center justify-center gap-2">
                     <button onclick="document.getElementById('school-logo-input').click()" class="px-3.5 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold shadow-sm flex items-center gap-1.5 active:scale-95 transition">
-                        <span>📎</span> <span>Attach Logo Sekolah</span>
+                        <span>📎</span> <span>Attach Logo</span>
                     </button>
                     <button id="btn-reset-logo" onclick="resetDefaultSchoolLogo()" class="hidden px-2.5 py-1.5 rounded-full bg-red-100 hover:bg-red-200 text-red-700 text-xs font-semibold active:scale-95 transition" title="Kosongkan Semula Logo">
                         ✕ Kosongkan
@@ -108,37 +108,44 @@
                 <input type="file" id="school-logo-input" accept="image/*" class="hidden" onchange="handleSchoolLogoUpload(event)">
             </div>
             <div>
-                <p class="text-xs font-bold uppercase tracking-widest text-amber-600" id="theme-subtitle">Photobooth Rasmi</p>
+                <p class="text-xs font-bold uppercase tracking-widest text-amber-600" id="theme-subtitle">Photobooth Digital</p>
                 <h1 id="home-event-title-display" class="text-4xl sm:text-5xl text-slate-900 leading-tight mt-1 px-2" style="font-family: 'Great Vibes', cursive;">
-                    Majlis Gemilang SEGORA
+                    Majlis Gemilang
                 </h1>
-                <p id="home-school-name-display" class="text-sm font-bold text-slate-600 mt-1">SK Randagong, Ranau</p>
+                <p id="home-school-name-display" class="hidden text-sm font-bold text-slate-600 mt-1"></p>
             </div>
         </div>
 
-        <!-- Tetapan Tajuk Photobooth, Nama Sekolah & 55 Pilihan Jenis Tulisan (Drop-Down) -->
+        <!-- Tetapan Tajuk Photobooth, Nama Organisasi & 55 Pilihan Jenis Tulisan (Drop-Down) -->
         <div class="w-full bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Tajuk & Tipografi</span>
                 <span class="text-xs font-semibold text-amber-700">55 Jenis Tulisan</span>
             </div>
             <div class="space-y-2.5">
+        <!-- Tab Pilihan Mod Latar 3D, Penapis (Pelapis) & Pelekat Secara Drop-Down -->
+        <div class="bg-slate-900 px-3 py-2.5 border-t border-white/10">
+            <div class="grid grid-cols-3 gap-2 items-center">
                 <div>
-                    <label for="event-title-input" class="block text-xs font-bold text-slate-700 mb-1">Taip / Ubah Tajuk Photobooth:</label>
-                    <input type="text" id="event-title-input" value="Majlis Gemilang SEGORA" oninput="updateEventTitle(this.value)" placeholder="Taip nama majlis di sini..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-amber-500 bg-slate-50">
-                </div>
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label for="school-name-input" class="block text-xs font-bold text-slate-700">Nama Sekolah / Organisasi (Kosongkan jika tidak perlu):</label>
-                        <button type="button" onclick="clearSchoolName()" class="text-[11px] font-bold text-red-600 hover:text-red-700">✕ Buang Nama</button>
-                    </div>
-                    <input type="text" id="school-name-input" value="SK Randagong, Ranau" oninput="updateSchoolName(this.value)" placeholder="Biarkan kosong jika tidak perlu..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-amber-500 bg-slate-50">
-                </div>
-                <div>
-                    <label for="font-family-select" class="block text-xs font-bold text-slate-700 mb-1">Pilih Jenis Tulisan Tajuk (Drop-Down):</label>
-                    <select id="font-family-select" onchange="updateEventFont(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 focus:outline-none focus:border-amber-500 bg-slate-50">
-                        <!-- Dijana oleh JS (55 Jenis Tulisan) -->
+                    <label for="bg-mode-select" class="block text-[10px] font-bold text-amber-400 uppercase mb-1">🏞️ Latar 3D:</label>
+                    <select id="bg-mode-select" onchange="setBgMode(this.value)" class="w-full px-2 py-1.5 rounded-xl bg-slate-800 border border-white/20 text-xs font-semibold text-white focus:outline-none focus:border-amber-400">
+                        <!-- Dijana oleh JS -->
                     </select>
+                </div>
+                <div>
+                    <label for="filter-mode-select" class="block text-[10px] font-bold text-amber-400 uppercase mb-1">🎨 Penapis:</label>
+                    <select id="filter-mode-select" onchange="setFilter(this.value)" class="w-full px-2 py-1.5 rounded-xl bg-slate-800 border border-white/20 text-xs font-semibold text-white focus:outline-none focus:border-amber-400">
+                        <!-- Dijana oleh JS -->
+                    </select>
+                </div>
+                <div>
+                    <label for="sticker-mode-select" class="block text-[10px] font-bold text-amber-400 uppercase mb-1">✨ Pelekat:</label>
+                    <div class="flex items-center gap-1">
+                        <select id="sticker-mode-select" onchange="handleStickerSelect(this)" class="w-full px-2 py-1.5 rounded-xl bg-slate-800 border border-white/20 text-xs font-semibold text-white focus:outline-none focus:border-amber-400">
+                            <!-- Dijana oleh JS -->
+                        </select>
+                        <button onclick="clearStickers()" id="btn-clear-stickers" class="hidden px-2 py-1.5 rounded-xl bg-red-500/25 text-red-300 text-xs font-bold flex-shrink-0" title="Padam Semua Pelekat">✕</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -223,10 +230,10 @@
                 🪞 Cermin
             </button>
         </div>
-        <!-- Bar Ubah Tajuk, Nama Sekolah & Jenis Tulisan Pantas Semasa Di Kamera -->
+        <!-- Bar Ubah Tajuk, Nama Organisasi & Jenis Tulisan Pantas Semasa Di Kamera -->
         <div class="px-3 py-2 bg-slate-900/95 border-b border-white/10 grid grid-cols-12 gap-1.5 items-center">
-            <input type="text" id="cam-title-input" value="Majlis Gemilang SEGORA" oninput="updateEventTitle(this.value)" placeholder="Tajuk..." class="col-span-4 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
-            <input type="text" id="cam-school-input" value="SK Randagong, Ranau" oninput="updateSchoolName(this.value)" placeholder="Nama sekolah (kosong=buang)" class="col-span-4 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
+            <input type="text" id="cam-title-input" value="Majlis Gemilang" oninput="updateEventTitle(this.value)" placeholder="Tajuk..." class="col-span-4 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
+            <input type="text" id="cam-school-input" value="" oninput="updateSchoolName(this.value)" placeholder="Organisasi (pilihan)" class="col-span-4 px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white placeholder-slate-400 focus:outline-none focus:border-amber-400">
             <select id="cam-font-select" onchange="updateEventFont(this.value)" class="col-span-4 px-2 py-1.5 rounded-xl bg-slate-800 border border-white/20 text-xs font-semibold text-amber-300 focus:outline-none focus:border-amber-400">
                 <!-- Dijana oleh JS (55 Jenis Tulisan) -->
             </select>
@@ -314,7 +321,7 @@
         
         <div class="text-center">
             <h2 class="text-xl font-extrabold text-slate-900">Gambar UHD Anda Sudah Sedia! 🎉</h2>
-            <p class="text-xs text-slate-500 mt-0.5" id="result-filename-display">SEGORA2026_potret.jpg</p>
+            <p class="text-xs text-slate-500 mt-0.5" id="result-filename-display">Photobooth_potret.jpg</p>
         </div>
 
         <div class="flex-1 flex items-center justify-center w-full overflow-hidden">
@@ -426,40 +433,44 @@
         ];
 
         const FRAME_STYLES = [
+            { id: 'batik_floral', name: 'Batik Bunga Malaysia', desc: 'Motif Batik Lukis & Flora' },
+            { id: 'bunga_raya', name: 'Bunga Raya Kebangsaan', desc: 'Identiti Malaysia & Emas' },
+            { id: 'songket', name: 'Songket Diraja', desc: 'Tenunan Bunga Tabur' },
             { id: 'kadazan', name: 'Etnik Kadazan-Dusun', desc: 'Tenunan Linangkit' },
             { id: 'murut', name: 'Etnik Murut Pua', desc: 'Ukiran Pahlawan' },
             { id: 'rungus', name: 'Manik Pinakol Rungus', desc: 'Corak Manik Tradisi' },
             { id: 'kinabalu', name: 'Puncak Kinabalu', desc: 'Siluet Gunung Emas' },
-            { id: 'rafflesia', name: 'Rafflesia Borneo', desc: 'Flora Eksotik Sabah' },
+            { id: 'rafflesia', name: 'Rafflesia & Orkid', desc: 'Flora Eksotik Malaysia' },
             { id: 'royal_crest', name: 'Mahkota Diraja', desc: 'Bingkai Istana Emas' },
             { id: 'crystal', name: 'Kristal Berlian', desc: 'Potongan Geometrik' },
             { id: 'grad_classic', name: 'Graduasi Klasik', desc: 'Garisan Emas Berkembar' },
-            { id: 'songket', name: 'Songket Tenun', desc: 'Motif Bunga Tabur' },
             { id: 'bamboo', name: 'Bambu & Rotan', desc: 'Anyaman Tradisional' },
             { id: 'starlight', name: 'Bintang Gemilang', desc: 'Kilauan Cahaya Malam' },
             { id: 'ribbon', name: 'Ribon Kecemerlangan', desc: 'Lipatan Reben Mewah' },
-            { id: 'mosaic', name: 'Mozek Moden', desc: 'Kaca Warna-Warni' },
-            { id: 'floral_gold', name: 'Flora Emas', desc: 'Sulaman Daun Emas' },
+            { id: 'mosaic', name: 'Mozek Seramik', desc: 'Kaca Warna-Warni' },
+            { id: 'floral_gold', name: 'Taman Flora Emas', desc: 'Sulaman Daun & Bunga' },
             { id: 'shield', name: 'Perisai Wira', desc: 'Rekaan Teguh Moden' },
-            { id: 'wave', name: 'Alunan Lautan', desc: 'Ombak Biru Sabah' },
+            { id: 'wave', name: 'Alunan Samudera', desc: 'Ombak Biru Nusantara' },
             { id: 'sunburst', name: 'Sinaran Mentari', desc: 'Pancaran Cahaya Pagi' },
-            { id: 'artdeco', name: 'Art Deco 2026', desc: 'Garisan Simetri Mewah' },
+            { id: 'artdeco', name: 'Art Deco Moden', desc: 'Garisan Simetri Mewah' },
             { id: 'minimal_gold', name: 'Minimalis Emas', desc: 'Kemas & Kontemporari' },
-            { id: 'tropical', name: 'Taman Tropika', desc: 'Dedaunan Hutan Hujan' },
-            { id: 'gong', name: 'Gong & Sompoton', desc: 'Warisan Muzik Sabah' },
-            { id: 'tri_ethnic', name: 'Gabungan 3 Etnik', desc: 'KDMR Lengkap' }
+            { id: 'tri_ethnic', name: 'Warisan Malaysia', desc: 'Gabungan Budaya Lengkap' }
         ];
 
         const STUDIO_BACKGROUNDS = [
+            { id: 'batik_garden', name: '🌺 Batik & Bunga Malaysia 3D', label: 'Batik Bunga 3D 8K' },
+            { id: 'hibiscus_palace', name: '🌸 Taman Bunga Raya 3D', label: 'Taman Bunga Raya 3D 8K' },
+            { id: 'klcc_night', name: '🏙️ Menara KLCC Malam 3D', label: 'KLCC UltraHDR 3D 8K' },
+            { id: 'royal_hall', name: '🏛️ Dewan Songket Diraja 3D', label: 'Dewan Songket 3D 8K' },
             { id: 'library', name: '📚 Perpustakaan 3D', label: 'Perpustakaan 3D 8K' },
-            { id: 'graduation', name: '🎓 Majlis Graduasi', label: 'Dewan Graduasi 3D' },
-            { id: 'waterfall', name: '🏞️ Air Terjun', label: 'Air Terjun Tropika 3D' },
-            { id: 'paddy', name: '🌾 Sawah Padi', label: 'Sawah Padi Ranau 3D' },
-            { id: 'ocean', name: '🏖️ Tepi Lautan', label: 'Pantai & Lautan Biru 3D' },
-            { id: 'planet', name: '🪐 Planet & Angkasa', label: 'Kosmos & Planet 3D' },
-            { id: 'wildlife', name: '🦧 Hidupan Liar', label: 'Rimba Borneo 3D' },
-            { id: 'food_fruit', name: '🍉 Makanan & Buah', label: 'Jamuan Buah Tempatan 3D' },
-            { id: 'real', name: '📷 Kamera Asal', label: 'Kamera Asal UHD' }
+            { id: 'graduation', name: '🎓 Pentas Graduasi 3D', label: 'Pentas Graduasi 3D 8K' },
+            { id: 'waterfall', name: '🏞️ Air Terjun Tropika 3D', label: 'Air Terjun 3D 8K' },
+            { id: 'paddy', name: '🌾 Sawah Padi & Gunung 3D', label: 'Sawah Padi 3D 8K' },
+            { id: 'ocean', name: '🏖️ Pantai & Lautan 3D', label: 'Lautan Biru 3D 8K' },
+            { id: 'planet', name: '🪐 Kosmos & Planet 3D', label: 'Angkasa 3D 8K' },
+            { id: 'wildlife', name: '🦋 Rimba Flora & Fauna 3D', label: 'Rimba Tropika 3D 8K' },
+            { id: 'food_fruit', name: '🍉 Jamuan Buah Tempatan 3D', label: 'Jamuan Buah 3D 8K' },
+            { id: 'real', name: '📷 Kamera Asal (Tiada Latar 3D)', label: 'Kamera Asal UHD' }
         ];
 
         const PHOTO_FILTERS = [
@@ -554,11 +565,11 @@
         ];
 
         // 1. KEADAAN APLIKASI (STATE)
-        const savedSchoolName = localStorage.getItem('segora_school_name');
+        const savedSchoolName = localStorage.getItem('photobooth_school_name');
         const state = {
-            eventTitle: localStorage.getItem('segora_event_title') || 'Majlis Gemilang SEGORA',
-            schoolName: savedSchoolName !== null ? savedSchoolName : 'SK Randagong, Ranau',
-            eventFont: localStorage.getItem('segora_event_font') || "'Great Vibes', cursive",
+            eventTitle: localStorage.getItem('photobooth_event_title') || 'Majlis Gemilang',
+            schoolName: savedSchoolName !== null ? savedSchoolName : '',
+            eventFont: localStorage.getItem('photobooth_event_font') || "'Great Vibes', cursive",
             theme: localStorage.getItem('segora_theme') || 'navy',
             frameStyle: localStorage.getItem('segora_frame_style') || 'kadazan',
             sizeId: localStorage.getItem('segora_size_id') || 'potret_9_16',
@@ -696,7 +707,7 @@
 
         // PENJANA 22+ REKA BENTUK BINGKAI MODEN & ETNIK TERKINI (LOGO TERUS DI SEBELAH TULISAN TANPA KOTAK LATAR)
         function getDefaultFrameCanvas(colorThemeId, frameStyleId, orientation) {
-            const safeTitle = (state.eventTitle || 'Majlis Gemilang SEGORA').trim();
+            const safeTitle = (state.eventTitle || 'Majlis Gemilang').trim();
             const safeSchool = (state.schoolName || '').trim();
             const safeFont = state.eventFont || "'Great Vibes', cursive";
             const sizeSpec = PAPER_SIZES[state.sizeId] || PAPER_SIZES.potret_9_16;
@@ -729,1603 +740,477 @@
             fCtx.fillStyle = bgGrad;
             fCtx.fillRect(0, 0, W, H);
 
-            // 2. Lukis Corak Bingkai Mengikut 22 Gaya Terpilih
-            const tile = 150;
+            // 2. Corak Motif Tenunan & Batik Malaysia pada Bingkai
+            const tile = 96;
             for (let gx = 0; gx < W; gx += tile) {
                 for (let gy = 0; gy < H; gy += tile) {
                     const cx = gx + tile / 2;
                     const cy = gy + tile / 2;
-
-                    if (['kadazan', 'tri_ethnic', 'songket', 'mosaic'].includes(frameStyleId)) {
-                        // Berlian Linangkit Kadazan-Dusun
-                        fCtx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
-                        fCtx.lineWidth = 5;
+                    if (['batik_floral', 'bunga_raya', 'floral_gold', 'rafflesia'].includes(frameStyleId)) {
+                        // Motif Batik Bunga-Bungaan Malaysia & Kelopak Bunga Raya
+                        fCtx.strokeStyle = 'rgba(254, 240, 138, 0.65)';
+                        fCtx.lineWidth = 3;
+                        for (let p = 0; p < 5; p++) {
+                            const ang = (p * Math.PI * 2) / 5;
+                            fCtx.beginPath();
+                            fCtx.ellipse(cx + Math.cos(ang) * 16, cy + Math.sin(ang) * 16, 14, 7, ang, 0, Math.PI * 2);
+                            fCtx.stroke();
+                        }
+                        fCtx.fillStyle = 'rgba(250, 204, 21, 0.7)';
                         fCtx.beginPath();
-                        fCtx.moveTo(cx, gy + 8); fCtx.lineTo(gx + tile - 8, cy);
-                        fCtx.lineTo(cx, gy + tile - 8); fCtx.lineTo(gx + 8, cy);
-                        fCtx.closePath(); fCtx.stroke();
-
-                        fCtx.strokeStyle = 'rgba(239, 68, 68, 0.65)';
-                        fCtx.lineWidth = 4;
-                        fCtx.beginPath();
-                        fCtx.moveTo(cx, gy + 28); fCtx.lineTo(gx + tile - 28, cy);
-                        fCtx.lineTo(cx, gy + tile - 28); fCtx.lineTo(gx + 28, cy);
-                        fCtx.closePath(); fCtx.stroke();
-                    } else if (['murut', 'shield', 'artdeco', 'crystal'].includes(frameStyleId)) {
-                        // Zig-zag & Pua Murut Moden
-                        fCtx.strokeStyle = 'rgba(254, 249, 195, 0.60)';
-                        fCtx.lineWidth = 5;
-                        fCtx.strokeRect(gx + 16, gy + 16, tile - 32, tile - 32);
-                        fCtx.beginPath();
-                        fCtx.moveTo(gx, gy); fCtx.lineTo(gx + tile, gy + tile);
-                        fCtx.moveTo(gx + tile, gy); fCtx.lineTo(gx, gy + tile);
-                        fCtx.stroke();
-                    } else if (['rungus', 'starlight', 'rafflesia', 'floral_gold'].includes(frameStyleId)) {
-                        // Manik Pinakol Rungus & Bunga
-                        fCtx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
-                        fCtx.lineWidth = 4;
-                        fCtx.beginPath();
-                        fCtx.arc(cx, cy, tile * 0.36, 0, Math.PI * 2);
-                        fCtx.stroke();
-                        fCtx.fillStyle = 'rgba(239, 68, 68, 0.65)';
-                        fCtx.beginPath();
-                        fCtx.arc(cx, cy, 12, 0, Math.PI * 2);
+                        fCtx.arc(cx, cy, 4.5, 0, Math.PI * 2);
                         fCtx.fill();
-                    } else {
-                        // Corak Moden Geometrik / Ombak / Bambu / Minimalis
-                        fCtx.strokeStyle = 'rgba(254, 249, 195, 0.45)';
-                        fCtx.lineWidth = 4;
+                    } else if (['songket', 'royal_crest', 'artdeco', 'starlight'].includes(frameStyleId)) {
+                        // Corak Songket Tenunan Emas & Bintang
+                        fCtx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+                        fCtx.lineWidth = 2.5;
                         fCtx.beginPath();
-                        fCtx.moveTo(cx, gy + 12); fCtx.lineTo(gx + tile - 12, cy);
-                        fCtx.lineTo(cx, gy + tile - 12); fCtx.lineTo(gx + 12, cy);
-                        fCtx.closePath(); fCtx.stroke();
+                        fCtx.moveTo(cx, gy + 12);
+                        fCtx.lineTo(gx + tile - 12, cy);
+                        fCtx.lineTo(cx, gy + tile - 12);
+                        fCtx.lineTo(gx + 12, cy);
+                        fCtx.closePath();
+                        fCtx.stroke();
+                    } else if (['kadazan', 'murut', 'rungus', 'tri_ethnic'].includes(frameStyleId)) {
+                        // Corak Tenunan Linangkit & Manik Pinakol Borneo
+                        fCtx.strokeStyle = 'rgba(254, 240, 138, 0.58)';
+                        fCtx.lineWidth = 2.8;
+                        fCtx.strokeRect(gx + 18, gy + 18, tile - 36, tile - 36);
+                        fCtx.beginPath();
+                        fCtx.moveTo(gx + 10, gy + 10);
+                        fCtx.lineTo(gx + tile - 10, gy + tile - 10);
+                        fCtx.moveTo(gx + tile - 10, gy + 10);
+                        fCtx.lineTo(gx + 10, gy + tile - 10);
+                        fCtx.stroke();
+                    } else {
+                        // Corak Geometrik & Garisan Moden
+                        fCtx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+                        fCtx.lineWidth = 2;
+                        fCtx.beginPath();
+                        fCtx.arc(cx, cy, 24, 0, Math.PI * 2);
+                        fCtx.stroke();
                     }
-
-                    fCtx.fillStyle = 'rgba(254, 249, 195, 0.85)';
-                    fCtx.beginPath();
-                    fCtx.arc(cx, cy, 7, 0, Math.PI * 2);
-                    fCtx.fill();
                 }
             }
 
-            // 3. Jalur Sisi Moden Kiri & Kanan
-            const stripW = wx * 0.65;
-            [0, W - stripW].forEach(sx => {
-                fCtx.fillStyle = pal.c1;
-                fCtx.fillRect(sx, 0, stripW, H);
-                fCtx.strokeStyle = goldLight;
-                fCtx.lineWidth = 5;
-                fCtx.strokeRect(sx + 4, 0, stripW - 8, H);
+            // 3. Jalur Border Dalaman Emas & Etnik di Sekeliling Tingkap Foto
+            const borderPad = 24;
+            const borderGrad = fCtx.createLinearGradient(wx - borderPad, wy - borderPad, wx + ww + borderPad, wy + wh + borderPad);
+            borderGrad.addColorStop(0, goldDark);
+            borderGrad.addColorStop(0.25, goldBright);
+            borderGrad.addColorStop(0.5, goldMid);
+            borderGrad.addColorStop(0.75, goldBright);
+            borderGrad.addColorStop(1, goldDark);
 
-                for (let sy = 0; sy < H; sy += stripW) {
-                    const scx = sx + stripW / 2;
-                    const scy = sy + stripW / 2;
-                    fCtx.strokeStyle = goldLight;
-                    fCtx.lineWidth = 4.5;
-                    fCtx.beginPath();
-                    fCtx.moveTo(scx, sy + 8); fCtx.lineTo(sx + stripW - 8, scy);
-                    fCtx.lineTo(scx, sy + stripW - 8); fCtx.lineTo(sx + 8, scy);
-                    fCtx.closePath(); fCtx.stroke();
-                }
-            });
+            fCtx.fillStyle = borderGrad;
+            fCtx.fillRect(wx - borderPad, wy - borderPad, ww + borderPad * 2, wh + borderPad * 2);
 
-            // 4. Siluet Gunung Kinabalu Emas di Bahagian Bawah
-            const goldGrad = fCtx.createLinearGradient(0, 0, W, H);
-            goldGrad.addColorStop(0, goldBright);
-            goldGrad.addColorStop(0.5, goldMid);
-            goldGrad.addColorStop(1, goldDark);
-
-            fCtx.fillStyle = 'rgba(253, 224, 71, 0.30)';
-            fCtx.beginPath();
-            fCtx.moveTo(0, H);
-            fCtx.lineTo(0, H - 270);
-            fCtx.lineTo(W * 0.25, H - 450);
-            fCtx.lineTo(W * 0.5, H - 320);
-            fCtx.lineTo(W * 0.75, H - 490);
-            fCtx.lineTo(W, H - 280);
-            fCtx.lineTo(W, H);
-            fCtx.closePath();
-            fCtx.fill();
-
-            // 5. Potong Tingkap Lutsinar di Tengah
+            // 4. Potong Tingkap Lutsinar di Tengah
             fCtx.clearRect(wx, wy, ww, wh);
 
-            // 6. Ikon Anugerah Kecemerlangan pada Bucu (Tanpa Bingkai Kotak/Bulatan)
-            drawAwardBadgeIcon(fCtx, wx + 42, wy + 42, 'trophy', goldBright, goldMid);
-            drawAwardBadgeIcon(fCtx, wx + ww - 42, wy + 42, 'scroll', goldBright, goldMid);
-            drawAwardBadgeIcon(fCtx, wx + 42, wy + wh - 42, 'cap', goldBright, goldMid);
-            drawAwardBadgeIcon(fCtx, wx + ww - 42, wy + wh - 42, 'trophy', goldBright, goldMid);
+            // 5. Susun Atur Tajuk, Nama Organisasi & Logo di Bahagian Atas Bingkai
+            fCtx.save();
+            const hasCustomLogo = !!(assets.logo && assets.logo.complete && assets.logo.naturalWidth > 0);
+            const topCenterY = wy * 0.48;
+            let textCenterX = W * 0.5;
 
-            // 7. LOGO SEKOLAH TERUS DI SEBELAH TULISAN MAJLIS GEMILANG SEGORA (TANPA BINGKAI/KOTAK LATAR)
-            // 7. LOGO SEKOLAH TERUS DI SEBELAH TULISAN (JIKA SUDAH DIMUAT NAIK)
-            const hasUploadedLogo = !!(assets.logo && assets.logo.src && assets.logo.complete && assets.logo.naturalWidth > 0);
-            const maxLogoW = Math.min(isPotret ? 350 : 290, ww * 0.24);
-            const maxLogoH = Math.min(isPotret ? 360 : 295, wy * 0.82);
-
-            if (hasUploadedLogo) {
-                const natW = assets.logo.naturalWidth;
-                const natH = assets.logo.naturalHeight;
-                const logoScale = Math.min(maxLogoW / natW, maxLogoH / natH);
-                const drawLogoW = natW * logoScale;
-                const drawLogoH = natH * logoScale;
-                const logoX = wx + 18 + (maxLogoW - drawLogoW) / 2;
+            if (hasCustomLogo) {
+                const logoMaxH = wy * 0.68;
+                const ratio = assets.logo.naturalWidth / assets.logo.naturalHeight;
+                const drawLogoH = logoMaxH;
+                const drawLogoW = drawLogoH * ratio;
+                const logoX = wx + 18;
                 const logoY = (wy - drawLogoH) / 2;
 
                 fCtx.save();
-                fCtx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-                fCtx.shadowBlur = 18;
-                fCtx.shadowOffsetY = 6;
+                fCtx.shadowColor = 'rgba(0,0,0,0.45)';
+                fCtx.shadowBlur = 14;
                 fCtx.drawImage(assets.logo, logoX, logoY, drawLogoW, drawLogoH);
                 fCtx.restore();
+
+                textCenterX = wx + drawLogoW + (ww - drawLogoW) * 0.52;
             }
 
-            // 8. TULISAN TAJUK DINAMIK & NAMA SEKOLAH (AUTOMATIK PUSAT & LARAS JIKA NAMA SEKOLAH KOSONG)
-            const textLeftBound = hasUploadedLogo ? (wx + 18 + maxLogoW + 32) : (wx + 24);
-            const textRightBound = wx + ww - (hasUploadedLogo ? 16 : 24);
-            const textCenterX = (textLeftBound + textRightBound) / 2;
-            const maxTextWidth = textRightBound - textLeftBound;
-            const titleScale = Math.min(1, wy / (isPotret ? 515 : 375));
-
-            fCtx.save();
-            fCtx.textAlign = 'center';
-            fCtx.shadowColor = 'rgba(0, 0, 0, 0.92)';
-            fCtx.shadowBlur = 16;
-            fCtx.shadowOffsetY = 6;
-
-            if (isPotret) {
-                if (safeSchool) {
-                    fCtx.fillStyle = goldBright;
-                    fCtx.font = `700 ${Math.round(116 * titleScale)}px ${safeFont}`;
-                    fCtx.fillText(safeTitle, textCenterX, wy * 0.48, maxTextWidth);
-
-                    fCtx.strokeStyle = 'rgba(253, 224, 71, 0.75)';
-                    fCtx.lineWidth = 4;
-                    fCtx.beginPath();
-                    fCtx.moveTo(textCenterX - maxTextWidth * 0.42, wy * 0.62);
-                    fCtx.lineTo(textCenterX + maxTextWidth * 0.42, wy * 0.62);
-                    fCtx.stroke();
-
-                    fCtx.fillStyle = '#ffffff';
-                    fCtx.font = `800 ${Math.round(54 * titleScale)}px "Inter", Arial, sans-serif`;
-                    fCtx.fillText(safeSchool, textCenterX, wy * 0.80, maxTextWidth);
-                } else {
-                    fCtx.fillStyle = goldBright;
-                    fCtx.font = `700 ${Math.round(132 * titleScale)}px ${safeFont}`;
-                    fCtx.fillText(safeTitle, textCenterX, wy * 0.58, maxTextWidth);
-                }
-            } else {
-                if (safeSchool) {
-                    fCtx.fillStyle = goldBright;
-                    fCtx.font = `700 ${Math.round(108 * titleScale)}px ${safeFont}`;
-                    fCtx.fillText(safeTitle, textCenterX, wy * 0.46, maxTextWidth);
-
-                    fCtx.fillStyle = '#ffffff';
-                    fCtx.font = `800 ${Math.round(52 * titleScale)}px "Inter", Arial, sans-serif`;
-                    fCtx.fillText(safeSchool, textCenterX, wy * 0.80, maxTextWidth);
-                } else {
-                    fCtx.fillStyle = goldBright;
-                    fCtx.font = `700 ${Math.round(124 * titleScale)}px ${safeFont}`;
-                    fCtx.fillText(safeTitle, textCenterX, wy * 0.58, maxTextWidth);
-                }
+            // Lukis Tajuk Utama (dengan jenis tulisan pilihan pengguna)
+            const maxTextW = hasCustomLogo ? (ww * 0.72) : (ww * 0.92);
+            let titleFontSize = isPotret ? Math.round(W * 0.068) : Math.round(W * 0.045);
+            fCtx.font = `700 ${titleFontSize}px ${safeFont}`;
+            while (fCtx.measureText(safeTitle).width > maxTextW && titleFontSize > 32) {
+                titleFontSize -= 3;
+                fCtx.font = `700 ${titleFontSize}px ${safeFont}`;
             }
-            fCtx.restore();
 
-            // 10. SEPANDUK BAWAH: "Pendidikan Bermutu, Insan Terdidik, Negara Sejahtera"
-            const bottomAreaH = H - (wy + wh);
-            const bannerW = W * 0.88;
-            const bannerH = Math.min(isPotret ? 205 : 150, bottomAreaH * 0.72);
-            const bx = (W - bannerW) / 2;
-            const by = wy + wh + (bottomAreaH - bannerH) / 2;
-
-            fCtx.save();
-            fCtx.shadowColor = 'rgba(0,0,0,0.75)';
-            fCtx.shadowBlur = 22;
-            fCtx.fillStyle = goldGrad;
-            fCtx.beginPath();
-            fCtx.roundRect(bx, by, bannerW, bannerH, 95);
-            fCtx.fill();
-
-            fCtx.fillStyle = pal.c1;
-            fCtx.beginPath();
-            fCtx.roundRect(bx + 9, by + 9, bannerW - 18, bannerH - 18, 86);
-            fCtx.fill();
-
-            fCtx.fillStyle = goldBright;
-            fCtx.font = `italic bold ${Math.min(isPotret ? 58 : 54, Math.round(bannerH * 0.34))}px "Playfair Display", Georgia, serif`;
             fCtx.textAlign = 'center';
             fCtx.textBaseline = 'middle';
-            fCtx.fillText('“Pendidikan Bermutu, Insan Terdidik, Negara Sejahtera”', W / 2, by + bannerH / 2, bannerW - 80);
+            fCtx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+            fCtx.shadowBlur = 16;
+            fCtx.shadowOffsetY = 4;
+
+            const titleY = safeSchool ? (topCenterY - titleFontSize * 0.28) : topCenterY;
+            fCtx.fillStyle = goldBright;
+            fCtx.fillText(safeTitle, textCenterX, titleY);
+
+            if (safeSchool) {
+                const subFontSize = isPotret ? Math.round(W * 0.022) : Math.round(W * 0.016);
+                fCtx.font = `700 ${subFontSize}px Inter, sans-serif`;
+                fCtx.fillStyle = goldLight;
+                fCtx.fillText(safeSchool.toUpperCase(), textCenterX, titleY + titleFontSize * 0.65);
+            }
             fCtx.restore();
+
+            // 6. Sepanduk Bawah Bingkai
+            const bottomAreaY = wy + wh;
+            const bottomAreaH = H - bottomAreaY;
+            if (bottomAreaH > 40) {
+                fCtx.save();
+                fCtx.textAlign = 'center';
+                fCtx.textBaseline = 'middle';
+                fCtx.fillStyle = goldLight;
+                const tagSize = isPotret ? Math.round(W * 0.020) : Math.round(W * 0.015);
+                fCtx.font = `700 ${tagSize}px Inter, sans-serif`;
+                fCtx.shadowColor = 'rgba(0,0,0,0.6)';
+                fCtx.shadowBlur = 8;
+                fCtx.fillText("KENANGAN ABADI • MOMEN INDAH", W * 0.5, bottomAreaY + bottomAreaH * 0.52);
+                fCtx.restore();
+            }
 
             assets.defaultFrameCanvases[cacheKey] = fCan;
             return fCan;
         }
 
-        // Lukis Ikon Anugerah Kecemerlangan (Piala, Sijil & Topi Graduasi) Tanpa Bingkai Bulatan
-        function drawAwardBadgeIcon(c, cx, cy, type, goldBright, goldMid) {
-            c.save();
-            c.translate(cx, cy);
-            c.shadowColor = 'rgba(0,0,0,0.65)';
-            c.shadowBlur = 12;
-
-            c.fillStyle = goldBright;
-            c.strokeStyle = goldMid;
-            c.lineWidth = 3;
-
-            if (type === 'trophy') {
-                c.beginPath();
-                c.moveTo(-22, -26); c.lineTo(22, -26);
-                c.lineTo(14, 4); c.quadraticCurveTo(0, 14, -14, 4);
-                c.closePath(); c.fill(); c.stroke();
-                c.fillRect(-5, 10, 10, 14);
-                c.fillRect(-16, 22, 32, 7);
-            } else if (type === 'scroll') {
-                c.rotate(-0.35);
-                c.beginPath();
-                c.roundRect(-24, -10, 48, 20, 6);
-                c.fill(); c.stroke();
-                c.fillStyle = '#ef4444';
-                c.fillRect(-4, -12, 8, 24);
-            } else if (type === 'cap') {
-                c.beginPath();
-                c.moveTo(0, -24); c.lineTo(30, -10);
-                c.lineTo(0, 4); c.lineTo(-30, -10);
-                c.closePath(); c.fill(); c.stroke();
-                c.fillRect(-16, -2, 32, 14);
-            }
-            c.restore();
-        }
-
-        // PENJANA 8 LATAR BELAKANG STUDIO 3D ULTRAHDR 8K
+        // PENJANA LATAR BELAKANG 3D PHOTOREALISTIC ULTRAHDR 8K
         function getStudio3DBackground(mode, W, H) {
-            const key = `${mode}_${W}x${H}`;
-            if (state.bgCache[key]) return state.bgCache[key];
-            trimMemoryCache(state.bgCache, 3);
+            const cacheKey = `${mode}_${W}_${H}`;
+            if (state.bgCache[cacheKey]) return state.bgCache[cacheKey];
+            trimMemoryCache(state.bgCache, 4);
 
-            const bgCan = document.createElement('canvas');
-            bgCan.width = W;
-            bgCan.height = H;
-            const bCtx = bgCan.getContext('2d');
+            const bCan = document.createElement('canvas');
+            bCan.width = W;
+            bCan.height = H;
+            const bCtx = bCan.getContext('2d');
 
-            if (mode === 'waterfall') {
-                // 1. AIR TERJUN TROPIKA 3D ULTRAHDR
-                const sky = bCtx.createLinearGradient(0, 0, 0, H);
-                sky.addColorStop(0, '#064e3b'); sky.addColorStop(0.5, '#047857'); sky.addColorStop(1, '#022c22');
-                bCtx.fillStyle = sky; bCtx.fillRect(0, 0, W, H);
-                // Tebing Batu 3D
-                bCtx.fillStyle = '#1c1917';
-                bCtx.beginPath(); bCtx.moveTo(0, 0); bCtx.lineTo(W*0.35, 0); bCtx.lineTo(W*0.25, H); bCtx.lineTo(0, H); bCtx.fill();
-                bCtx.beginPath(); bCtx.moveTo(W, 0); bCtx.lineTo(W*0.65, 0); bCtx.lineTo(W*0.75, H); bCtx.lineTo(W, H); bCtx.fill();
-                // Aliran Air Terjun Bercahaya
-                const water = bCtx.createLinearGradient(0, 0, 0, H*0.85);
-                water.addColorStop(0, '#e0f2fe'); water.addColorStop(0.6, '#38bdf8'); water.addColorStop(1, '#0284c7');
-                bCtx.fillStyle = water; bCtx.fillRect(W*0.28, 0, W*0.44, H*0.85);
-                for (let i = 0; i < 45; i++) {
-                    bCtx.fillStyle = 'rgba(255,255,255,0.45)';
-                    bCtx.fillRect(W*0.29 + (i * 23) % (W*0.42), (i * 97) % (H*0.8), 8, 180);
-                }
-                // Kolam & Kabus Air
-                const pool = bCtx.createRadialGradient(W*0.5, H*0.85, 20, W*0.5, H*0.85, W*0.6);
-                pool.addColorStop(0, 'rgba(255,255,255,0.95)'); pool.addColorStop(0.4, 'rgba(125,211,252,0.7)'); pool.addColorStop(1, '#0369a1');
-                bCtx.fillStyle = pool; bCtx.fillRect(0, H*0.78, W, H*0.22);
-            } 
-            else if (mode === 'paddy') {
-                // 2. SAWAH PADI MENGUNING & GUNUNG KINABALU 3D
-                const sky = bCtx.createLinearGradient(0, 0, 0, H*0.55);
-                sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.6, '#7dd3fc'); sky.addColorStop(1, '#fef08a');
-                bCtx.fillStyle = sky; bCtx.fillRect(0, 0, W, H*0.55);
-                // Gunung di latar belakang
-                bCtx.fillStyle = '#1e3a8a';
-                bCtx.beginPath(); bCtx.moveTo(0, H*0.5); bCtx.lineTo(W*0.35, H*0.22); bCtx.lineTo(W*0.65, H*0.26); bCtx.lineTo(W, H*0.5); bCtx.fill();
-                // Teres Sawah Padi Hijau & Keemasan
-                const field = bCtx.createLinearGradient(0, H*0.48, 0, H);
-                field.addColorStop(0, '#65a30d'); field.addColorStop(0.5, '#84cc16'); field.addColorStop(1, '#eab308');
-                bCtx.fillStyle = field; bCtx.fillRect(0, H*0.48, W, H*0.52);
-                for (let r = 0; r < 14; r++) {
-                    const ry = H*0.5 + r * (H*0.038);
-                    bCtx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
-                    bCtx.lineWidth = 6;
-                    bCtx.beginPath(); bCtx.moveTo(0, ry); bCtx.quadraticCurveTo(W*0.5, ry - 25, W, ry + 15); bCtx.stroke();
-                }
-            }
-            else if (mode === 'ocean') {
-                // 3. TEPI LAUTAN BIRU & PANTAI TROPIKA 3D
-                const sky = bCtx.createLinearGradient(0, 0, 0, H*0.52);
-                sky.addColorStop(0, '#0369a1'); sky.addColorStop(1, '#bae6fd');
-                bCtx.fillStyle = sky; bCtx.fillRect(0, 0, W, H*0.52);
-                const sea = bCtx.createLinearGradient(0, H*0.52, 0, H*0.80);
-                sea.addColorStop(0, '#0284c7'); sea.addColorStop(0.5, '#06b6d4'); sea.addColorStop(1, '#67e8f9');
-                bCtx.fillStyle = sea; bCtx.fillRect(0, H*0.52, W, H*0.28);
-                // Pasir Pantai Emas
-                bCtx.fillStyle = '#fde68a'; bCtx.fillRect(0, H*0.78, W, H*0.22);
-                // Buih Ombak Putih
-                bCtx.strokeStyle = 'rgba(255,255,255,0.85)'; bCtx.lineWidth = 14;
-                bCtx.beginPath(); bCtx.moveTo(0, H*0.78); bCtx.quadraticCurveTo(W*0.5, H*0.75, W, H*0.79); bCtx.stroke();
-            }
-            else if (mode === 'graduation') {
-                // 4. PENTAS MAJLIS GRADUASI MEWAH 3D
-                const stage = bCtx.createRadialGradient(W*0.5, H*0.35, 40, W*0.5, H*0.5, W*0.9);
-                stage.addColorStop(0, '#fde047'); stage.addColorStop(0.3, '#1e3a8a'); stage.addColorStop(1, '#090d26');
-                bCtx.fillStyle = stage; bCtx.fillRect(0, 0, W, H);
-                // Tirai Baldu Merah & Emas di Sisi
-                bCtx.fillStyle = '#7f1d1d';
-                bCtx.fillRect(0, 0, W*0.18, H); bCtx.fillRect(W*0.82, 0, W*0.18, H);
-                // Pentas Kayu Berkilau
-                bCtx.fillStyle = '#451a03'; bCtx.fillRect(0, H*0.82, W, H*0.18);
-                bCtx.fillStyle = '#facc15'; bCtx.fillRect(0, H*0.82, W, 12);
-            }
-            else if (mode === 'planet') {
-                // 5. PLANET & ANGKASA KOSMOS 3D
-                const space = bCtx.createRadialGradient(W*0.3, H*0.3, 30, W*0.5, H*0.5, W);
-                space.addColorStop(0, '#312e81'); space.addColorStop(0.5, '#0f172a'); space.addColorStop(1, '#020617');
-                bCtx.fillStyle = space; bCtx.fillRect(0, 0, W, H);
-                // Planet Bercincin 3D
-                const pGrad = bCtx.createRadialGradient(W*0.72, H*0.28, 20, W*0.75, H*0.30, W*0.22);
-                pGrad.addColorStop(0, '#fde047'); pGrad.addColorStop(0.6, '#ea580c'); pGrad.addColorStop(1, '#431407');
-                bCtx.fillStyle = pGrad; bCtx.beginPath(); bCtx.arc(W*0.75, H*0.30, W*0.18, 0, Math.PI*2); bCtx.fill();
-                bCtx.strokeStyle = 'rgba(254, 240, 138, 0.65)'; bCtx.lineWidth = 18;
-                bCtx.beginPath(); bCtx.ellipse(W*0.75, H*0.30, W*0.32, W*0.07, -0.35, 0, Math.PI*2); bCtx.stroke();
-            }
-            else if (mode === 'wildlife') {
-                // 6. HIDUPAN LIAR & RIMBA TROPIKA BORNEO 3D
-                const jungle = bCtx.createLinearGradient(0, 0, 0, H);
-                jungle.addColorStop(0, '#14532d'); jungle.addColorStop(0.5, '#15803d'); jungle.addColorStop(1, '#052e16');
-                bCtx.fillStyle = jungle; bCtx.fillRect(0, 0, W, H);
-                // Dedaun Palma & Pakis 3D
-                for (let i = 0; i < 18; i++) {
-                    bCtx.fillStyle = i % 2 === 0 ? 'rgba(34, 197, 94, 0.35)' : 'rgba(21, 128, 61, 0.55)';
+            if (mode === 'batik_garden') {
+                // Batik Lukis Sutera 3D & Taman Bunga-Bungaan Malaysia
+                const g = bCtx.createRadialGradient(W * 0.5, H * 0.35, W * 0.05, W * 0.5, H * 0.5, Math.max(W, H) * 0.85);
+                g.addColorStop(0, '#4c1d95');
+                g.addColorStop(0.5, '#1e1b4b');
+                g.addColorStop(1, '#090d16');
+                bCtx.fillStyle = g;
+                bCtx.fillRect(0, 0, W, H);
+
+                // Susunan Kelopak Bunga Batik 3D Berlapis
+                const flowerColors = ['#f43f5e', '#f59e0b', '#ec4899', '#8b5cf6', '#10b981'];
+                for (let i = 0; i < 28; i++) {
+                    const fx = ((i * 197) % 100) / 100 * W;
+                    const fy = ((i * 313) % 100) / 100 * H;
+                    const rad = 60 + (i % 5) * 38;
+                    const col = flowerColors[i % flowerColors.length];
+                    bCtx.save();
+                    bCtx.translate(fx, fy);
+                    bCtx.rotate((i * 0.6));
+                    for (let p = 0; p < 6; p++) {
+                        bCtx.rotate(Math.PI / 3);
+                        const pg = bCtx.createLinearGradient(0, 0, rad, 0);
+                        pg.addColorStop(0, col);
+                        pg.addColorStop(1, 'rgba(254, 240, 138, 0.15)');
+                        bCtx.fillStyle = pg;
+                        bCtx.beginPath();
+                        bCtx.ellipse(rad * 0.5, 0, rad * 0.5, rad * 0.24, 0, 0, Math.PI * 2);
+                        bCtx.fill();
+                        bCtx.strokeStyle = 'rgba(254, 249, 195, 0.45)';
+                        bCtx.lineWidth = 2;
+                        bCtx.stroke();
+                    }
+                    bCtx.fillStyle = '#fde047';
                     bCtx.beginPath();
-                    bCtx.ellipse((i * 190) % W, (i * 270) % H, 240, 75, (i * 0.5), 0, Math.PI*2);
+                    bCtx.arc(0, 0, rad * 0.14, 0, Math.PI * 2);
+                    bCtx.fill();
+                    bCtx.restore();
+                }
+            } else if (mode === 'hibiscus_palace') {
+                // Taman Bunga Raya 3D & Pancaran Cahaya Pagi
+                const sky = bCtx.createLinearGradient(0, 0, 0, H);
+                sky.addColorStop(0, '#fef3c7');
+                sky.addColorStop(0.45, '#bbf7d0');
+                sky.addColorStop(1, '#064e3b');
+                bCtx.fillStyle = sky;
+                bCtx.fillRect(0, 0, W, H);
+
+                // Dedaun & Bunga Raya Merah Menyala 3D
+                for (let i = 0; i < 22; i++) {
+                    const bx = ((i * 223) % 100) / 100 * W;
+                    const by = H * 0.35 + ((i * 179) % 65) / 100 * H;
+                    const r = 70 + (i % 4) * 32;
+                    bCtx.save();
+                    bCtx.translate(bx, by);
+                    for (let p = 0; p < 5; p++) {
+                        bCtx.rotate((Math.PI * 2) / 5);
+                        const hg = bCtx.createRadialGradient(r * 0.3, 0, 5, r * 0.5, 0, r * 0.6);
+                        hg.addColorStop(0, '#991b1b');
+                        hg.addColorStop(0.6, '#ef4444');
+                        hg.addColorStop(1, '#fda4af');
+                        bCtx.fillStyle = hg;
+                        bCtx.beginPath();
+                        bCtx.ellipse(r * 0.52, 0, r * 0.5, r * 0.32, 0, 0, Math.PI * 2);
+                        bCtx.fill();
+                    }
+                    bCtx.fillStyle = '#facc15';
+                    bCtx.beginPath();
+                    bCtx.arc(0, 0, r * 0.12, 0, Math.PI * 2);
+                    bCtx.fill();
+                    bCtx.restore();
+                }
+            } else if (mode === 'klcc_night') {
+                // Menara Berkembar KLCC Malam UltraHDR 3D
+                const night = bCtx.createLinearGradient(0, 0, 0, H);
+                night.addColorStop(0, '#020617');
+                night.addColorStop(0.55, '#0f172a');
+                night.addColorStop(1, '#1e3a8a');
+                bCtx.fillStyle = night;
+                bCtx.fillRect(0, 0, W, H);
+
+                // Bintang & Cahaya Kota
+                for (let s = 0; s < 90; s++) {
+                    bCtx.fillStyle = 'rgba(255,255,255,0.7)';
+                    bCtx.beginPath();
+                    bCtx.arc(((s * 173) % 100) / 100 * W, ((s * 97) % 55) / 100 * H, (s % 3) + 1, 0, Math.PI * 2);
                     bCtx.fill();
                 }
-                bCtx.font = `${Math.floor(W*0.11)}px Arial`;
-                bCtx.fillText('🦧', W*0.12, H*0.75);
-                bCtx.fillText('🦜', W*0.75, H*0.28);
-                bCtx.fillText('🦋', W*0.22, H*0.30);
-            }
-            else if (mode === 'food_fruit') {
-                // 7. JAMUAN MAKANAN & BUAH-BUAHAN TEMPATAN SABAH 3D
-                const warmBg = bCtx.createRadialGradient(W*0.5, H*0.45, 30, W*0.5, H*0.5, W*0.9);
-                warmBg.addColorStop(0, '#fef08a'); warmBg.addColorStop(0.5, '#f59e0b'); warmBg.addColorStop(1, '#78350f');
-                bCtx.fillStyle = warmBg; bCtx.fillRect(0, 0, W, H);
-                const fruits = ['🍉', '🍍', '🥭', '🍌', '🍊', '🍓', '🍇', '🥥', '🍰', '🧁'];
-                bCtx.font = `${Math.floor(W*0.09)}px Arial`;
-                for (let i = 0; i < 24; i++) {
-                    const fx = ((i * 317) % (W - 160)) + 80;
-                    const fy = ((i * 421) % (H - 160)) + 80;
-                    bCtx.fillText(fruits[i % fruits.length], fx, fy);
-                }
-            }
-            else {
-                // 8. STUDIO PERPUSTAKAAN 3D ULTRAHDR 8K (DEFAULT)
-                const wallGrad = bCtx.createRadialGradient(W * 0.5, H * 0.35, W * 0.04, W * 0.5, H * 0.5, W * 0.95);
-                wallGrad.addColorStop(0, '#92400e'); wallGrad.addColorStop(0.5, '#451a03'); wallGrad.addColorStop(1, '#1c0a00');
-                bCtx.fillStyle = wallGrad; bCtx.fillRect(0, 0, W, H);
 
-                const numShelves = H > W ? 8 : 5;
-                const shelfHeight = H / numShelves;
-                const bookPalette = ['#991b1b', '#1e3a8a', '#064e3b', '#92400e', '#312e81', '#831843', '#14532d', '#4c1d95', '#b45309', '#1e293b'];
+                // Dua Menara Berkembar Kristal
+                const drawTower = (tx) => {
+                    const tw = W * 0.14;
+                    const th = H * 0.68;
+                    const ty = H * 0.24;
+                    const tg = bCtx.createLinearGradient(tx - tw / 2, ty, tx + tw / 2, ty);
+                    tg.addColorStop(0, '#38bdf8');
+                    tg.addColorStop(0.5, '#f8fafc');
+                    tg.addColorStop(1, '#0284c7');
+                    bCtx.fillStyle = tg;
+                    bCtx.fillRect(tx - tw / 2, ty, tw, th);
+                    bCtx.fillRect(tx - tw * 0.34, ty - th * 0.12, tw * 0.68, th * 0.12);
+                    bCtx.fillRect(tx - 4, ty - th * 0.24, 8, th * 0.12);
+                };
+                drawTower(W * 0.34);
+                drawTower(W * 0.66);
+                // Jejantas Skybridge
+                bCtx.fillStyle = '#e0f2fe';
+                bCtx.fillRect(W * 0.34, H * 0.52, W * 0.32, H * 0.025);
+            } else if (mode === 'royal_hall') {
+                // Dewan Songket Diraja 3D
+                const hall = bCtx.createLinearGradient(0, 0, 0, H);
+                hall.addColorStop(0, '#450a0a');
+                hall.addColorStop(0.5, '#7f1d1d');
+                hall.addColorStop(1, '#1c1917');
+                bCtx.fillStyle = hall;
+                bCtx.fillRect(0, 0, W, H);
 
-                for (let row = 0; row < numShelves; row++) {
-                    const shelfBottom = (row + 1) * shelfHeight;
-                    const plankThickness = Math.max(22, shelfHeight * 0.085);
-                    const bookAreaTop = row * shelfHeight + plankThickness;
-                    const maxBookH = shelfHeight - plankThickness * 1.3;
+                // Tiang Emas & Tirai Songket
+                [0.14, 0.86].forEach(px => {
+                    const cg = bCtx.createLinearGradient(W * px - 50, 0, W * px + 50, 0);
+                    cg.addColorStop(0, '#78350f');
+                    cg.addColorStop(0.5, '#fef08a');
+                    cg.addColorStop(1, '#78350f');
+                    bCtx.fillStyle = cg;
+                    bCtx.fillRect(W * px - 45, 0, 90, H);
+                });
+            } else if (mode === 'graduation') {
+                // Pentas Graduasi 3D
+                const gradBg = bCtx.createRadialGradient(W * 0.5, H * 0.25, 20, W * 0.5, H * 0.5, H * 0.9);
+                gradBg.addColorStop(0, '#1e3a8a');
+                gradBg.addColorStop(0.6, '#0f172a');
+                gradBg.addColorStop(1, '#020617');
+                bCtx.fillStyle = gradBg;
+                bCtx.fillRect(0, 0, W, H);
 
-                    const innerShadow = bCtx.createLinearGradient(0, bookAreaTop, 0, shelfBottom - plankThickness);
-                    innerShadow.addColorStop(0, 'rgba(0,0,0,0.72)');
-                    innerShadow.addColorStop(0.18, 'rgba(253, 224, 71, 0.16)');
-                    innerShadow.addColorStop(1, 'rgba(0,0,0,0.52)');
-                    bCtx.fillStyle = innerShadow;
-                    bCtx.fillRect(0, bookAreaTop, W, shelfHeight - plankThickness);
+                // Sorotan Lampu Pentas (Spotlights)
+                [0.25, 0.5, 0.75].forEach(sx => {
+                    const spot = bCtx.createLinearGradient(W * sx, 0, W * sx, H * 0.85);
+                    spot.addColorStop(0, 'rgba(254, 240, 138, 0.32)');
+                    spot.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                    bCtx.fillStyle = spot;
+                    bCtx.beginPath();
+                    bCtx.moveTo(W * sx - 30, 0);
+                    bCtx.lineTo(W * sx + 30, 0);
+                    bCtx.lineTo(W * sx + 220, H * 0.85);
+                    bCtx.lineTo(W * sx - 220, H * 0.85);
+                    bCtx.closePath();
+                    bCtx.fill();
+                });
+            } else if (mode === 'waterfall') {
+                // Air Terjun Tropika 3D
+                const wfBg = bCtx.createLinearGradient(0, 0, 0, H);
+                wfBg.addColorStop(0, '#064e3b');
+                wfBg.addColorStop(0.5, '#047857');
+                wfBg.addColorStop(1, '#0284c7');
+                bCtx.fillStyle = wfBg;
+                bCtx.fillRect(0, 0, W, H);
 
-                    let curX = 16, seed = (row + 1) * 113;
-                    while (curX < W - 24) {
-                        seed = (seed * 16807) % 2147483647;
-                        const bw = 32 + (seed % 42);
-                        seed = (seed * 16807) % 2147483647;
-                        const bh = maxBookH * (0.78 + ((seed % 22) / 100));
+                const stream = bCtx.createLinearGradient(0, H * 0.15, 0, H * 0.85);
+                stream.addColorStop(0, '#e0f2fe');
+                stream.addColorStop(0.5, '#7dd3fc');
+                stream.addColorStop(1, '#ffffff');
+                bCtx.fillStyle = stream;
+                bCtx.fillRect(W * 0.32, H * 0.15, W * 0.36, H * 0.7);
+            } else if (mode === 'paddy') {
+                // Sawah Padi & Gunung Kinabalu 3D
+                const sky = bCtx.createLinearGradient(0, 0, 0, H * 0.55);
+                sky.addColorStop(0, '#0284c7');
+                sky.addColorStop(1, '#fef08a');
+                bCtx.fillStyle = sky;
+                bCtx.fillRect(0, 0, W, H * 0.55);
+
+                // Gunung
+                bCtx.fillStyle = '#334155';
+                bCtx.beginPath();
+                bCtx.moveTo(0, H * 0.55);
+                bCtx.lineTo(W * 0.35, H * 0.25);
+                bCtx.lineTo(W * 0.52, H * 0.32);
+                bCtx.lineTo(W * 0.72, H * 0.22);
+                bCtx.lineTo(W, H * 0.55);
+                bCtx.closePath();
+                bCtx.fill();
+
+                // Sawah Padi Hijau Keemasan
+                const field = bCtx.createLinearGradient(0, H * 0.55, 0, H);
+                field.addColorStop(0, '#84cc16');
+                field.addColorStop(1, '#15803d');
+                bCtx.fillStyle = field;
+                bCtx.fillRect(0, H * 0.55, W, H * 0.45);
+            } else if (mode === 'ocean') {
+                // Pantai & Lautan Biru 3D
+                const sky = bCtx.createLinearGradient(0, 0, 0, H * 0.52);
+                sky.addColorStop(0, '#0369a1');
+                sky.addColorStop(1, '#bae6fd');
+                bCtx.fillStyle = sky;
+                bCtx.fillRect(0, 0, W, H * 0.52);
+
+                const sea = bCtx.createLinearGradient(0, H * 0.52, 0, H * 0.82);
+                sea.addColorStop(0, '#0284c7');
+                sea.addColorStop(1, '#2dd4bf');
+                bCtx.fillStyle = sea;
+                bCtx.fillRect(0, H * 0.52, W, H * 0.30);
+
+                bCtx.fillStyle = '#fde68a';
+                bCtx.fillRect(0, H * 0.82, W, H * 0.18);
+            } else if (mode === 'planet') {
+                // Kosmos & Planet 3D
+                const space = bCtx.createRadialGradient(W * 0.5, H * 0.4, 30, W * 0.5, H * 0.5, H);
+                space.addColorStop(0, '#312e81');
+                space.addColorStop(0.5, '#0f172a');
+                space.addColorStop(1, '#020617');
+                bCtx.fillStyle = space;
+                bCtx.fillRect(0, 0, W, H);
+
+                const planet = bCtx.createRadialGradient(W * 0.68, H * 0.26, 15, W * 0.72, H * 0.30, W * 0.18);
+                planet.addColorStop(0, '#fde047');
+                planet.addColorStop(0.5, '#f97316');
+                planet.addColorStop(1, '#7c2d12');
+                bCtx.fillStyle = planet;
+                bCtx.beginPath();
+                bCtx.arc(W * 0.72, H * 0.30, W * 0.16, 0, Math.PI * 2);
+                bCtx.fill();
+            } else if (mode === 'wildlife') {
+                // Rimba Flora & Fauna 3D
+                const jungle = bCtx.createLinearGradient(0, 0, 0, H);
+                jungle.addColorStop(0, '#064e3b');
+                jungle.addColorStop(0.5, '#14532d');
+                jungle.addColorStop(1, '#052e16');
+                bCtx.fillStyle = jungle;
+                bCtx.fillRect(0, 0, W, H);
+            } else if (mode === 'food_fruit') {
+                // Jamuan Buah Tempatan 3D
+                const warmBg = bCtx.createRadialGradient(W * 0.5, H * 0.4, 30, W * 0.5, H * 0.5, H * 0.85);
+                warmBg.addColorStop(0, '#fef3c7');
+                warmBg.addColorStop(0.6, '#f59e0b');
+                warmBg.addColorStop(1, '#78350f');
+                bCtx.fillStyle = warmBg;
+                bCtx.fillRect(0, 0, W, H);
+            } else {
+                // Latar Utama: Perpustakaan 3D UltraHDR 8K
+                const wallGrad = bCtx.createLinearGradient(0, 0, 0, H);
+                wallGrad.addColorStop(0, '#1c0a00');
+                wallGrad.addColorStop(0.5, '#2d1204');
+                wallGrad.addColorStop(1, '#120600');
+                bCtx.fillStyle = wallGrad;
+                bCtx.fillRect(0, 0, W, H);
+
+                const shelves = 6;
+                const shelfH = H / shelves;
+                const plankThickness = Math.max(18, Math.round(shelfH * 0.08));
+                const bookColors = ['#7f1d1d', '#1e3a8a', '#064e3b', '#78350f', '#4c1d95', '#831843', '#1f2937', '#92400e'];
+
+                for (let row = 0; row < shelves; row++) {
+                    const shelfTop = row * shelfH;
+                    const shelfBottom = shelfTop + shelfH;
+
+                    // Pencahayaan LED Hangat Dalam Rak
+                    const ledGlow = bCtx.createLinearGradient(0, shelfTop, 0, shelfBottom - plankThickness);
+                    ledGlow.addColorStop(0, 'rgba(253, 224, 71, 0.22)');
+                    ledGlow.addColorStop(0.4, 'rgba(245, 158, 11, 0.08)');
+                    ledGlow.addColorStop(1, 'rgba(0, 0, 0, 0.55)');
+                    bCtx.fillStyle = ledGlow;
+                    bCtx.fillRect(0, shelfTop, W, shelfBottom - plankThickness - shelfTop);
+
+                    // Susunan Buku 3D Berukir Emas
+                    let curX = 24;
+                    let idx = row * 17;
+                    while (curX < W - 40) {
+                        const bw = 36 + ((idx * 19) % 34);
+                        const bh = (shelfH - plankThickness) * (0.68 + ((idx * 13) % 24) / 100);
                         const by = shelfBottom - plankThickness - bh;
-                        bCtx.fillStyle = bookPalette[seed % bookPalette.length];
-                        bCtx.fillRect(curX, by, bw - 4, bh);
+                        const col = bookColors[idx % bookColors.length];
 
-                        const spineGrad = bCtx.createLinearGradient(curX, 0, curX + bw - 4, 0);
-                        spineGrad.addColorStop(0, 'rgba(255,255,255,0.34)');
-                        spineGrad.addColorStop(1, 'rgba(0,0,0,0.55)');
-                        bCtx.fillStyle = spineGrad;
-                        bCtx.fillRect(curX, by, bw - 4, bh);
+                        const bookGrad = bCtx.createLinearGradient(curX, by, curX + bw, by);
+                        bookGrad.addColorStop(0, '#000000');
+                        bookGrad.addColorStop(0.2, col);
+                        bookGrad.addColorStop(0.75, col);
+                        bookGrad.addColorStop(1, '#09090b');
+                        bCtx.fillStyle = bookGrad;
+                        bCtx.fillRect(curX, by, bw - 3, bh);
 
                         bCtx.fillStyle = 'rgba(253, 224, 71, 0.85)';
                         bCtx.fillRect(curX + 5, by + bh * 0.14, bw - 14, 4);
                         bCtx.fillRect(curX + 5, by + bh * 0.82, bw - 14, 4);
                         curX += bw;
+                        idx++;
                     }
 
-                    const woodGrad = bCtx.createLinearGradient(0, shelfBottom - plankThickness, 0, shelfBottom);
-                    woodGrad.addColorStop(0, '#d97706'); woodGrad.addColorStop(0.3, '#92400e'); woodGrad.addColorStop(1, '#1c0a00');
-                    bCtx.fillStyle = woodGrad;
+                    // Papan Rak Kayu Mahogani 3D
+                    const plankGrad = bCtx.createLinearGradient(0, shelfBottom - plankThickness, 0, shelfBottom);
+                    plankGrad.addColorStop(0, '#92400e');
+                    plankGrad.addColorStop(0.35, '#78350f');
+                    plankGrad.addColorStop(1, '#290d00');
+                    bCtx.fillStyle = plankGrad;
                     bCtx.fillRect(0, shelfBottom - plankThickness, W, plankThickness);
                 }
             }
 
-            // Pencahayaan Volumetrik Sinematik & Zarah Bokeh Emas pada Semua Latar 3D
+            // Pencahayaan Volumetrik Sinematik, Ambient Occlusion & Zarah Bokeh Emas pada Semua Latar 3D
             bCtx.save();
-            bCtx.globalCompositeOperation = 'screen';
-            const rayGrad = bCtx.createLinearGradient(W * 0.5, 0, W * 0.5, H * 0.85);
-            rayGrad.addColorStop(0, 'rgba(254, 243, 199, 0.30)');
-            rayGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            bCtx.fillStyle = rayGrad;
-            bCtx.beginPath();
-            bCtx.moveTo(W * 0.25, 0); bCtx.lineTo(W * 0.75, 0);
-            bCtx.lineTo(W * 0.95, H * 0.85); bCtx.lineTo(W * 0.05, H * 0.85);
-            bCtx.closePath(); bCtx.fill();
+            const godRay = bCtx.createRadialGradient(W * 0.5, H * 0.12, 10, W * 0.5, H * 0.45, Math.max(W, H) * 0.85);
+            godRay.addColorStop(0, 'rgba(254, 249, 195, 0.26)');
+            godRay.addColorStop(0.45, 'rgba(253, 224, 71, 0.08)');
+            godRay.addColorStop(1, 'rgba(0, 0, 0, 0.42)');
+            bCtx.fillStyle = godRay;
+            bCtx.fillRect(0, 0, W, H);
 
-            let pSeed = 42;
-            for (let i = 0; i < 65; i++) {
-                pSeed = (pSeed * 16807) % 2147483647;
-                const bx = (pSeed % W);
-                pSeed = (pSeed * 16807) % 2147483647;
-                const by = (pSeed % H);
-                const br = 4 + (pSeed % 14);
-                const bGrad = bCtx.createRadialGradient(bx, by, 0, bx, by, br);
-                bGrad.addColorStop(0, 'rgba(254, 249, 195, 0.55)');
-                bGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
-                bCtx.fillStyle = bGrad;
-                bCtx.beginPath(); bCtx.arc(bx, by, br, 0, Math.PI * 2); bCtx.fill();
+            // Zarah Bokeh Keemasan Lembut
+            for (let b = 0; b < 32; b++) {
+                const bx = ((b * 251) % 100) / 100 * W;
+                const by = ((b * 181) % 100) / 100 * H;
+                const br = 8 + (b % 5) * 9;
+                const bg = bCtx.createRadialGradient(bx, by, 0, bx, by, br);
+                bg.addColorStop(0, 'rgba(254, 240, 138, 0.45)');
+                bg.addColorStop(1, 'rgba(254, 240, 138, 0)');
+                bCtx.fillStyle = bg;
+                bCtx.beginPath();
+                bCtx.arc(bx, by, br, 0, Math.PI * 2);
+                bCtx.fill();
             }
             bCtx.restore();
 
-            state.bgCache[key] = bgCan;
-            return bgCan;
+            state.bgCache[cacheKey] = bCan;
+            return bCan;
         }
-
-        function initHomeSelectors() {
-            // Jana 55 Pilihan Jenis Tulisan (Drop-Down di Laman Utama & Kamera)
-            const homeFontSelect = document.getElementById('font-family-select');
-            const camFontSelect = document.getElementById('cam-font-select');
-            const fontOptionsHTML = FONT_OPTIONS.map(f => 
-                `<option value="${f.family.replace(/"/g, '&quot;')}" style="font-family: ${f.family};" ${state.eventFont === f.family ? 'selected' : ''}>${f.name}</option>`
-            ).join('');
-            if (homeFontSelect) homeFontSelect.innerHTML = fontOptionsHTML;
-            if (camFontSelect) camFontSelect.innerHTML = fontOptionsHTML;
-
-            // Segerakkan input tajuk & nama sekolah awal
-            const homeTitleInput = document.getElementById('event-title-input');
-            const camTitleInput = document.getElementById('cam-title-input');
-            const homeTitleDisplay = document.getElementById('home-event-title-display');
-            if (homeTitleInput) homeTitleInput.value = state.eventTitle;
-            if (camTitleInput) camTitleInput.value = state.eventTitle;
-            if (homeTitleDisplay) {
-                homeTitleDisplay.textContent = state.eventTitle;
-                homeTitleDisplay.style.fontFamily = state.eventFont;
-            }
-
-            const homeSchoolInput = document.getElementById('school-name-input');
-            const camSchoolInput = document.getElementById('cam-school-input');
-            const homeSchoolDisplay = document.getElementById('home-school-name-display');
-            if (homeSchoolInput) homeSchoolInput.value = state.schoolName;
-            if (camSchoolInput) camSchoolInput.value = state.schoolName;
-            if (homeSchoolDisplay) {
-                homeSchoolDisplay.textContent = state.schoolName;
-                homeSchoolDisplay.classList.toggle('hidden', state.schoolName.trim() === '');
-            }
-
-            updatePaperSize(state.sizeId);
-
-            // Jana 20 Pilihan Warna Tema
-            const themeGrid = document.getElementById('theme-grid');
-            themeGrid.innerHTML = THEME_PALETTES.map(t => `
-                <button onclick="setTheme('${t.id}')" id="btn-theme-${t.id}" class="theme-card p-2.5 rounded-2xl border-2 ${state.theme === t.id ? 'border-slate-900 bg-slate-900/5' : 'border-slate-200 bg-white'} flex items-center gap-2 transition-all active:scale-95">
-                    <span class="w-6 h-6 rounded-full bg-gradient-to-tr ${t.dot} shadow-inner flex-shrink-0 border border-amber-300"></span>
-                    <span class="font-bold text-[11px] text-slate-800 text-left leading-tight">${t.name}</span>
-                </button>
-            `).join('');
-
-            // Jana 22 Pilihan Reka Bentuk Bingkai
-            const frameGrid = document.getElementById('frame-style-grid');
-            frameGrid.innerHTML = FRAME_STYLES.map(f => `
-                <button onclick="setFrameStyle('${f.id}')" id="btn-frame-${f.id}" class="frame-card p-2.5 rounded-2xl border-2 ${state.frameStyle === f.id ? 'border-amber-500 bg-amber-50' : 'border-slate-200 bg-slate-50'} text-left transition-all active:scale-95">
-                    <div class="font-bold text-[11px] text-slate-900 leading-tight">${f.name}</div>
-                    <div class="text-[9px] text-slate-500 mt-0.5">${f.desc}</div>
-                </button>
-            `).join('');
-
-            // Jana Pilihan Latar 3D di Kamera
-            const bgBar = document.getElementById('bg-selector-bar');
-            STUDIO_BACKGROUNDS.forEach(bg => {
-                const btn = document.createElement('button');
-                btn.id = `btn-bg-${bg.id}`;
-                btn.onclick = () => setBgMode(bg.id);
-                btn.className = `bg-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${state.bgMode === bg.id ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-white/10 text-slate-300'}`;
-                btn.textContent = bg.name;
-                bgBar.appendChild(btn);
-            });
-
-            // Jana 24 Pilihan Penapis
-            const filterBar = document.getElementById('filter-selector-bar');
-            PHOTO_FILTERS.forEach((flt, idx) => {
-                const btn = document.createElement('button');
-                btn.onclick = () => setFilter(flt.css, btn);
-                btn.className = `filter-btn px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${idx === 0 ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-white/10 text-slate-300'}`;
-                btn.textContent = flt.name;
-                filterBar.appendChild(btn);
-            });
-
-            // Jana 30 Pilihan Pelekat
-            const stickerBar = document.getElementById('sticker-selector-bar');
-            const clearBtn = document.getElementById('btn-clear-stickers');
-            STICKER_LIST.forEach(emoji => {
-                const btn = document.createElement('button');
-                btn.onclick = () => addSticker(emoji);
-                btn.className = "px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-base flex-shrink-0";
-                btn.textContent = emoji;
-                stickerBar.insertBefore(btn, clearBtn);
-            });
-        }
-
-        function initDefaultAssets() {
-            const savedCustomLogo = localStorage.getItem('segora_custom_logo');
-            const logoImgEl = document.getElementById('home-school-logo');
-            const placeholderEl = document.getElementById('home-logo-placeholder');
-            const resetBtn = document.getElementById('btn-reset-logo');
-
-            assets.logo.onload = () => {
-                assets.defaultFrameCanvases = {};
-            };
-            if (savedCustomLogo) {
-                assets.logo.src = savedCustomLogo;
-                if (logoImgEl) {
-                    logoImgEl.src = savedCustomLogo;
-                    logoImgEl.classList.remove('hidden');
-                }
-                if (placeholderEl) placeholderEl.classList.add('hidden');
-                if (resetBtn) resetBtn.classList.remove('hidden');
-            } else {
-                assets.logo.removeAttribute('src');
-                if (logoImgEl) {
-                    logoImgEl.removeAttribute('src');
-                    logoImgEl.classList.add('hidden');
-                }
-                if (placeholderEl) placeholderEl.classList.remove('hidden');
-                if (resetBtn) resetBtn.classList.add('hidden');
-            }
-            initHomeSelectors();
-            setupPWAManifest();
-        }
-
-        // Potong ruang kosong di sekeliling gambar logo secara automatik supaya logo kelihatan penuh
-        function autoTrimLogoImage(img) {
-            const tempCan = document.createElement('canvas');
-            const maxDim = 800;
-            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-            tempCan.width = Math.round(img.width * scale);
-            tempCan.height = Math.round(img.height * scale);
-            const tCtx = tempCan.getContext('2d');
-            tCtx.drawImage(img, 0, 0, tempCan.width, tempCan.height);
-
-            const imgData = tCtx.getImageData(0, 0, tempCan.width, tempCan.height);
-            const data = imgData.data;
-            let minX = tempCan.width, minY = tempCan.height, maxX = 0, maxY = 0;
-            let foundPixel = false;
-
-            for (let y = 0; y < tempCan.height; y++) {
-                for (let x = 0; x < tempCan.width; x++) {
-                    const idx = (y * tempCan.width + x) * 4;
-                    const r = data[idx], g = data[idx + 1], b = data[idx + 2], a = data[idx + 3];
-                    // Abaikan piksel lutsinar atau latar belakang putih bersih di tepi
-                    const isTransparent = a < 20;
-                    const isPureWhiteBg = (a > 240 && r > 246 && g > 246 && b > 246);
-                    if (!isTransparent && !isPureWhiteBg) {
-                        if (x < minX) minX = x;
-                        if (x > maxX) maxX = x;
-                        if (y < minY) minY = y;
-                        if (y > maxY) maxY = y;
-                        foundPixel = true;
-                    }
-                }
-            }
-
-            if (!foundPixel || maxX <= minX || maxY <= minY) {
-                return tempCan.toDataURL('image/png');
-            }
-
-            const pad = 6;
-            minX = Math.max(0, minX - pad);
-            minY = Math.max(0, minY - pad);
-            maxX = Math.min(tempCan.width - 1, maxX + pad);
-            maxY = Math.min(tempCan.height - 1, maxY + pad);
-
-            const cropW = maxX - minX + 1;
-            const cropH = maxY - minY + 1;
-            const outCan = document.createElement('canvas');
-            outCan.width = cropW;
-            outCan.height = cropH;
-            outCan.getContext('2d').drawImage(tempCan, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
-            return outCan.toDataURL('image/png');
-        }
-
-        function handleSchoolLogoUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const rawImg = new Image();
-                rawImg.onload = () => {
-                    const trimmedDataUrl = autoTrimLogoImage(rawImg);
-                    assets.logo.onload = () => {
-                        assets.defaultFrameCanvases = {};
-                    };
-                    assets.logo.src = trimmedDataUrl;
-                    const logoImgEl = document.getElementById('home-school-logo');
-                    const placeholderEl = document.getElementById('home-logo-placeholder');
-                    if (logoImgEl) {
-                        logoImgEl.src = trimmedDataUrl;
-                        logoImgEl.classList.remove('hidden');
-                    }
-                    if (placeholderEl) placeholderEl.classList.add('hidden');
-                    try {
-                        localStorage.setItem('segora_custom_logo', trimmedDataUrl);
-                    } catch (err) {}
-                    const resetBtn = document.getElementById('btn-reset-logo');
-                    if (resetBtn) resetBtn.classList.remove('hidden');
-                    showToast("Logo sekolah berjaya dipasang & dilaraskan penuh!");
-                };
-                rawImg.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function resetDefaultSchoolLogo() {
-            localStorage.removeItem('segora_custom_logo');
-            assets.logo.removeAttribute('src');
-            assets.defaultFrameCanvases = {};
-
-            const logoImgEl = document.getElementById('home-school-logo');
-            const placeholderEl = document.getElementById('home-logo-placeholder');
-            const fileInput = document.getElementById('school-logo-input');
-            const resetBtn = document.getElementById('btn-reset-logo');
-
-            if (logoImgEl) {
-                logoImgEl.removeAttribute('src');
-                logoImgEl.classList.add('hidden');
-            }
-            if (placeholderEl) placeholderEl.classList.remove('hidden');
-            if (fileInput) fileInput.value = '';
-            if (resetBtn) resetBtn.classList.add('hidden');
-            showToast("Ruang logo dikosongkan semula.");
-        }
-
-        // Kemas Kini Tajuk, Nama Sekolah & Jenis Tulisan Secara Langsung (Bila-Bila Masa)
-        function updateEventTitle(newTitle) {
-            const val = newTitle.trim() === '' ? 'Majlis Gemilang SEGORA' : newTitle;
-            state.eventTitle = val;
-            localStorage.setItem('segora_event_title', val);
-
-            const homeInput = document.getElementById('event-title-input');
-            const camInput = document.getElementById('cam-title-input');
-            const homeDisplay = document.getElementById('home-event-title-display');
-            if (homeInput && homeInput.value !== newTitle) homeInput.value = newTitle;
-            if (camInput && camInput.value !== newTitle) camInput.value = newTitle;
-            if (homeDisplay) homeDisplay.textContent = val;
-        }
-
-        function updateSchoolName(newName) {
-            state.schoolName = newName;
-            localStorage.setItem('segora_school_name', newName);
-
-            const homeInput = document.getElementById('school-name-input');
-            const camInput = document.getElementById('cam-school-input');
-            const homeDisplay = document.getElementById('home-school-name-display');
-            if (homeInput && homeInput.value !== newName) homeInput.value = newName;
-            if (camInput && camInput.value !== newName) camInput.value = newName;
-            if (homeDisplay) {
-                homeDisplay.textContent = newName.trim();
-                homeDisplay.classList.toggle('hidden', newName.trim() === '');
-            }
-        }
-
-        function clearSchoolName() {
-            updateSchoolName('');
-            showToast("Nama sekolah dibuang.");
-        }
-
-        function updateEventFont(newFont) {
-            state.eventFont = newFont;
-            localStorage.setItem('segora_event_font', newFont);
-
-            const homeSelect = document.getElementById('font-family-select');
-            const camSelect = document.getElementById('cam-font-select');
-            const homeDisplay = document.getElementById('home-event-title-display');
-            if (homeSelect) homeSelect.value = newFont;
-            if (camSelect) camSelect.value = newFont;
-            if (homeDisplay) homeDisplay.style.fontFamily = newFont;
-        }
-
-        // 3. PENUKARAN TEMA WARNA & GAYA BINGKAI
-        function setTheme(colorId) {
-            state.theme = colorId;
-            localStorage.setItem('segora_theme', colorId);
-            const pal = THEME_PALETTES.find(p => p.id === colorId) || THEME_PALETTES[0];
-
-            document.querySelectorAll('.theme-card').forEach(el => {
-                el.className = "theme-card p-2.5 rounded-2xl border-2 border-slate-200 bg-white flex items-center gap-2 transition-all active:scale-95";
-            });
-            const activeBtn = document.getElementById(`btn-theme-${colorId}`);
-            if (activeBtn) {
-                activeBtn.className = "theme-card p-2.5 rounded-2xl border-2 border-slate-900 bg-slate-900/5 flex items-center gap-2 transition-all active:scale-95";
-            }
-            document.getElementById('selected-color-label').textContent = `Tema: ${pal.name}`;
-            document.getElementById('meta-theme-color').content = pal.c1;
-        }
-
-        function setFrameStyle(styleId) {
-            state.frameStyle = styleId;
-            localStorage.setItem('segora_frame_style', styleId);
-            const frm = FRAME_STYLES.find(f => f.id === styleId) || FRAME_STYLES[0];
-
-            document.querySelectorAll('.frame-card').forEach(el => {
-                el.className = "frame-card p-2.5 rounded-2xl border-2 border-slate-200 bg-slate-50 text-left transition-all active:scale-95";
-            });
-            const activeBtn = document.getElementById(`btn-frame-${styleId}`);
-            if (activeBtn) {
-                activeBtn.className = "frame-card p-2.5 rounded-2xl border-2 border-amber-500 bg-amber-50 text-left transition-all active:scale-95";
-            }
-            document.getElementById('selected-frame-label').textContent = `Bingkai: ${frm.name}`;
-        }
-
-        // 4. KAMERA, CROP MANUAL & PEMOTONGAN BADAN AI SMOOTH
-        function updatePaperSize(sizeId) {
-            const spec = PAPER_SIZES[sizeId] || PAPER_SIZES.potret_9_16;
-            state.sizeId = spec.id;
-            state.orientation = spec.orientation;
-            localStorage.setItem('segora_size_id', spec.id);
-
-            const selectEl = document.getElementById('paper-size-select');
-            if (selectEl && selectEl.value !== spec.id) selectEl.value = spec.id;
-
-            const badgeEl = document.getElementById('selected-size-badge');
-            if (badgeEl) badgeEl.textContent = `${spec.label} (${spec.w}×${spec.h})`;
-        }
-
-        async function startCamera(sizeOverride) {
-            if (sizeOverride && PAPER_SIZES[sizeOverride]) {
-                updatePaperSize(sizeOverride);
-            } else {
-                updatePaperSize(state.sizeId);
-            }
-            const spec = PAPER_SIZES[state.sizeId] || PAPER_SIZES.potret_9_16;
-            state.orientation = spec.orientation;
-            state.usingGalleryImage = false;
-            state.zoom = 0.72;
-            state.panX = 0;
-            state.panY = 0;
-            document.getElementById('zoom-slider').value = 0.72;
-
-            canvas.width = spec.w;
-            canvas.height = spec.h;
-            personCanvas.width = canvas.width;
-            personCanvas.height = canvas.height;
-            maskCanvas.width = canvas.width;
-            maskCanvas.height = canvas.height;
-
-            const pal = THEME_PALETTES.find(p => p.id === state.theme) || THEME_PALETTES[0];
-            document.getElementById('cam-mode-badge').textContent = `${pal.name} • ${spec.label}`;
-
-            switchScreen('screen-camera');
-            initAISegmenter();
-            await initMediaStream();
-            renderLoop();
-        }
-
-        function setBgMode(modeId) {
-            state.bgMode = modeId;
-            const bgInfo = STUDIO_BACKGROUNDS.find(b => b.id === modeId) || STUDIO_BACKGROUNDS[0];
-            document.querySelectorAll('.bg-btn').forEach(b => {
-                b.className = "bg-btn px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 whitespace-nowrap";
-            });
-            const active = document.getElementById(`btn-bg-${modeId}`);
-            if (active) active.className = "bg-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 whitespace-nowrap";
-            document.getElementById('ai-bg-status-text').textContent = `${bgInfo.label} Aktif`;
-        }
-
-        function updateZoom(val) {
-            state.zoom = parseFloat(val);
-        }
-
-        function resetSubjectPosition() {
-            state.panX = 0;
-            state.panY = 0;
-            state.zoom = 0.72;
-            document.getElementById('zoom-slider').value = 0.72;
-            showToast("Kedudukan badan ditetapkan semula!");
-        }
-
-        function setFilter(filterStr, btnEl) {
-            state.filter = filterStr;
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.className = "filter-btn px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-slate-300 whitespace-nowrap";
-            });
-            if (btnEl) {
-                btnEl.className = "filter-btn px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950 whitespace-nowrap";
-            }
-        }
-
-        function initAISegmenter() {
-            if (state.aiSegmenter || typeof SelfieSegmentation === 'undefined') return;
-            try {
-                state.aiSegmenter = new SelfieSegmentation({
-                    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
-                });
-                state.aiSegmenter.setOptions({
-                    modelSelection: 1,
-                    selfieMode: false
-                });
-                state.aiSegmenter.onResults((results) => {
-                    state.latestMask = results.segmentationMask;
-                    state.aiReady = true;
-                });
-            } catch (e) {
-                console.warn("AI Segmenter tidak tersedia:", e);
-            }
-        }
-
-        async function initMediaStream() {
-            if (state.stream) {
-                state.stream.getTracks().forEach(t => t.stop());
-                state.stream = null;
-            }
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                showToast("Pelayar ini tiada akses kamera langsung. Sila guna butang Galeri.");
-                return;
-            }
-            // Cuba tetapan kamera HD 4:3 dahulu, dan jatuh balik (fallback) ke kamera asas jika peranti lama/komputer
-            const constraintOptions = [
-                {
-                    video: {
-                        facingMode: state.facingMode,
-                        aspectRatio: { ideal: 4 / 3 },
-                        width: { ideal: 1280 },
-                        height: { ideal: 960 }
-                    },
-                    audio: false
-                },
-                {
-                    video: { facingMode: state.facingMode },
-                    audio: false
-                },
-                {
-                    video: true,
-                    audio: false
-                }
-            ];
-
-            for (const constraints of constraintOptions) {
-                try {
-                    state.stream = await navigator.mediaDevices.getUserMedia(constraints);
-                    videoEl.srcObject = state.stream;
-                    await videoEl.play();
-                    state.isMirrored = (state.facingMode === 'user');
-                    return;
-                } catch (err) {
-                    // Cuba pilihan constraint seterusnya
-                }
-            }
-            showToast("Kamera tidak dikesan. Anda masih boleh muat naik gambar dari Galeri/Komputer!");
-        }
-
-        function switchCamera() {
-            state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
-            state.usingGalleryImage = false;
-            initMediaStream();
-        }
-
-        function toggleMirror() {
-            state.isMirrored = !state.isMirrored;
-            showToast(state.isMirrored ? "Mod Cermin: Aktif" : "Mod Cermin: Dimatikan");
-        }
-
-        // Pengurusan Pelekat (Stickers)
-        function addSticker(emoji) {
-            state.stickers.push({
-                emoji: emoji,
-                x: canvas.width / 2,
-                y: canvas.height / 2,
-                size: canvas.width * 0.14
-            });
-            document.getElementById('btn-clear-stickers').classList.remove('hidden');
-            showToast("Seret pelekat di atas gambar untuk ubah kedudukan!");
-        }
-
-        function clearStickers() {
-            state.stickers = [];
-            document.getElementById('btn-clear-stickers').classList.add('hidden');
-        }
-
-        function getCanvasCoords(e) {
-            const rect = canvas.getBoundingClientRect();
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            return {
-                x: (e.clientX - rect.left) * scaleX,
-                y: (e.clientY - rect.top) * scaleY
-            };
-        }
-
-        // Sentuhan & Seretan: Seret Pelekat ATAU Seret/Crop Kedudukan Badan Manusia
-        canvas.addEventListener('pointerdown', (e) => {
-            const pos = getCanvasCoords(e);
-            for (let i = state.stickers.length - 1; i >= 0; i--) {
-                const s = state.stickers[i];
-                const dist = Math.hypot(pos.x - s.x, pos.y - s.y);
-                if (dist < s.size * 0.7) {
-                    state.draggingSticker = s;
-                    return;
-                }
-            }
-            state.isDraggingSubject = true;
-            state.dragStartX = pos.x - state.panX;
-            state.dragStartY = pos.y - state.panY;
-        });
-
-        canvas.addEventListener('pointermove', (e) => {
-            const pos = getCanvasCoords(e);
-            if (state.draggingSticker) {
-                e.preventDefault();
-                state.draggingSticker.x = pos.x;
-                state.draggingSticker.y = pos.y;
-            } else if (state.isDraggingSubject) {
-                e.preventDefault();
-                state.panX = pos.x - state.dragStartX;
-                state.panY = pos.y - state.dragStartY;
-            }
-        });
-
-        window.addEventListener('pointerup', () => {
-            state.draggingSticker = null;
-            state.isDraggingSubject = false;
-        });
-
-        // Muat Naik Gambar Galeri & Automatik Crop Badan Manusia Tanpa Kesan Suntingan
-        function handleGalleryUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const img = new Image();
-                img.onload = async () => {
-                    state.galleryImageObj = img;
-                    state.usingGalleryImage = true;
-                    state.isMirrored = false;
-                    state.panX = 0;
-                    state.panY = 0;
-                    state.zoom = 0.85;
-                    document.getElementById('zoom-slider').value = 0.85;
-                    if (state.bgMode === 'real') setBgMode('library');
-                    if (state.aiSegmenter) {
-                        try {
-                            await state.aiSegmenter.send({ image: img });
-                        } catch (err) {}
-                    }
-                    showToast("Badan manusia dipotong teliti! Seret gambar jika ingin laras posisi.");
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        // Gelung Lukisan Utama (WYSIWYG UHD & Penjimatan CPU/Bateri Telefon)
-        let isSegmenting = false;
-        function renderLoop() {
-            if (document.getElementById('screen-camera').classList.contains('hidden')) return;
-            
-            const now = performance.now();
-            const activeSource = state.usingGalleryImage ? state.galleryImageObj : (videoEl.readyState >= 2 ? videoEl : null);
-            // Hadkan pemprosesan AI kepada ~15 FPS supaya semua telefon kekal lancar tanpa lag
-            if (state.bgMode !== 'real' && state.aiSegmenter && activeSource && !isSegmenting && (now - state.lastAiRunTime > 65)) {
-                isSegmenting = true;
-                state.lastAiRunTime = now;
-                state.aiSegmenter.send({ image: activeSource })
-                    .catch(() => {})
-                    .finally(() => { isSegmenting = false; });
-            }
-
-            drawCompositedFrame();
-            state.animFrameId = requestAnimationFrame(renderLoop);
-        }
-
-        function drawCompositedFrame() {
-            const W = canvas.width;
-            const H = canvas.height;
-            const win = assets.windows[state.orientation];
-            const wx = W * win.x, wy = H * win.y, ww = W * win.w, wh = H * win.h;
-
-            ctx.clearRect(0, 0, W, H);
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-
-            const source = state.usingGalleryImage ? state.galleryImageObj : (videoEl.readyState >= 2 ? videoEl : null);
-            const srcW = source ? (source.videoWidth || source.width) : 1280;
-            const srcH = source ? (source.videoHeight || source.height) : 960;
-
-            // MOD 1: STUDIO 3D ULTRAHDR 8K (Potongan Badan Manusia Halus & Teliti Tanpa Garis Kasar)
-            if (state.bgMode !== 'real') {
-                const studioBg = getStudio3DBackground(state.bgMode, W, H);
-                ctx.drawImage(studioBg, wx, wy, ww, wh, wx, wy, ww, wh);
-
-                if (source) {
-                    if (state.aiReady && state.latestMask) {
-                        // Pemprosesan Topeng AI Bertingkat: Tajam di dalam + pelembutan mikro 3px di tepi
-                        maskCtx.clearRect(0, 0, W, H);
-                        maskCtx.save();
-                        maskCtx.filter = 'contrast(320%) blur(3px)';
-                        drawTransformedSourceOnContext(maskCtx, state.latestMask, srcW, srcH, wx, wy, ww, wh, state.zoom, state.usingGalleryImage);
-                        maskCtx.restore();
-
-                        personCtx.clearRect(0, 0, W, H);
-                        personCtx.save();
-                        personCtx.drawImage(maskCanvas, 0, 0);
-                        personCtx.globalCompositeOperation = 'source-in';
-                        personCtx.filter = state.filter === 'none'
-                            ? 'contrast(1.06) saturate(1.08) brightness(1.04)'
-                            : state.filter;
-                        drawTransformedSourceOnContext(personCtx, source, srcW, srcH, wx, wy, ww, wh, state.zoom, state.usingGalleryImage);
-                        personCtx.restore();
-
-                        // Cantuman pencahayaan semula jadi dengan bayang lembut di belakang badan
-                        ctx.save();
-                        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-                        ctx.shadowBlur = 18;
-                        ctx.shadowOffsetY = 6;
-                        ctx.drawImage(personCanvas, 0, 0);
-                        ctx.restore();
-                    } else {
-                        ctx.save();
-                        ctx.filter = state.filter === 'none' ? 'contrast(1.06) saturate(1.08) brightness(1.04)' : state.filter;
-                        drawTransformedSourceOnContext(ctx, source, srcW, srcH, wx, wy, ww, wh, state.zoom, state.usingGalleryImage);
-                        ctx.restore();
-                    }
-                }
-            } 
-            // MOD 2: LATAR ASAL KAMERA
-            else {
-                if (state.zoom < 1.0 && source) {
-                    ctx.save();
-                    ctx.filter = 'blur(28px) brightness(0.75)';
-                    drawTransformedSourceOnContext(ctx, source, srcW, srcH, wx, wy, ww, wh, 1.15, false);
-                    ctx.restore();
-                }
-
-                ctx.save();
-                ctx.filter = state.filter === 'none' ? 'contrast(1.06) saturate(1.08) brightness(1.04)' : state.filter;
-                if (source) {
-                    drawTransformedSourceOnContext(ctx, source, srcW, srcH, wx, wy, ww, wh, state.zoom, state.usingGalleryImage);
-                } else {
-                    ctx.fillStyle = "#0f172a";
-                    ctx.fillRect(wx, wy, ww, wh);
-                    ctx.fillStyle = "#cbd5e1";
-                    ctx.font = "bold 48px Inter, sans-serif";
-                    ctx.textAlign = "center";
-                    ctx.fillText("📷 Pratonton Kamera (Klik Galeri jika tiada kamera)", wx + ww/2, wy + wh/2);
-                }
-                ctx.restore();
-            }
-
-            // Lukis pelekat (stickers)
-            state.stickers.forEach(s => {
-                ctx.font = `${s.size}px Arial`;
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.fillText(s.emoji, s.x, s.y);
-            });
-
-            // Lapisan Atas: Bingkai Terpilih
-            const defaultFrameCan = getDefaultFrameCanvas(state.theme, state.frameStyle, state.orientation);
-            ctx.drawImage(defaultFrameCan, 0, 0, W, H);
-        }
-
-        function drawTransformedSourceOnContext(targetCtx, source, srcW, srcH, wx, wy, ww, wh, zoomFactor, isGallery = false) {
-            const baseScale = isGallery ? Math.min(ww / srcW, wh / srcH) : Math.max(ww / srcW, wh / srcH);
-            const scale = baseScale * (isGallery ? Math.max(zoomFactor, 0.85) : zoomFactor);
-            const drawW = srcW * scale;
-            const drawH = srcH * scale;
-
-            targetCtx.save();
-            targetCtx.translate(wx + ww / 2 + state.panX, wy + wh / 2 + state.panY);
-            if (state.isMirrored) {
-                targetCtx.scale(-1, 1);
-            }
-            targetCtx.drawImage(source, -drawW / 2, -drawH / 2, drawW, drawH);
-            targetCtx.restore();
-        }
-
-        // 5. KIRAAN DETIK, BUNYI SHUTTER & TANGKAP GAMBAR
-        function playShutterSound() {
-            try {
-                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.12);
-                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.13);
-            } catch (e) {}
-        }
-
-        function triggerCapture() {
-            const btn = document.getElementById('btn-shutter');
-            btn.disabled = true;
-            const overlay = document.getElementById('countdown-overlay');
-            const numEl = document.getElementById('countdown-number');
-
-            let count = 3;
-            numEl.textContent = count;
-            overlay.classList.remove('hidden');
-
-            const timer = setInterval(() => {
-                count--;
-                if (count > 0) {
-                    numEl.textContent = count;
-                } else {
-                    clearInterval(timer);
-                    overlay.classList.add('hidden');
-                    executeFinalCapture();
-                    btn.disabled = false;
-                }
-            }, 900);
-        }
-
-        function executeFinalCapture() {
-            const flash = document.getElementById('flash-overlay');
-            flash.classList.remove('flash-active');
-            void flash.offsetWidth;
-            flash.classList.add('flash-active');
-            playShutterSound();
-
-            drawCompositedFrame();
-
-            const now = new Date();
-            const timestamp = now.getFullYear().toString() +
-                String(now.getMonth() + 1).padStart(2, '0') +
-                String(now.getDate()).padStart(2, '0') + '_' +
-                String(now.getHours()).padStart(2, '0') +
-                String(now.getMinutes()).padStart(2, '0') +
-                String(now.getSeconds()).padStart(2, '0');
-            const baseName = `SEGORA2026_${state.sizeId}_${timestamp}`;
-            const filename = `${baseName}.jpg`;
-            state.lastCapturedBaseName = baseName;
-            state.lastCapturedFilename = filename;
-            state.lastCapturedPngUrl = canvas.toDataURL('image/png');
-            state.lastCapturedJpgUrl = canvas.toDataURL('image/jpeg', 0.96);
-
-            canvas.toBlob((blob) => {
-                if (!blob) {
-                    showToast("Gagal memproses gambar. Sila cuba semula.");
-                    return;
-                }
-                state.lastCapturedBlob = blob;
-                if (state.lastObjectUrl) {
-                    URL.revokeObjectURL(state.lastObjectUrl);
-                }
-                const url = URL.createObjectURL(blob);
-                state.lastObjectUrl = url;
-                document.getElementById('final-result-image').src = url;
-                updateExportFormatLabel();
-
-                if (state.isIOS) {
-                    document.getElementById('ios-save-hint').classList.remove('hidden');
-                } else {
-                    document.getElementById('ios-save-hint').classList.add('hidden');
-                }
-
-                cancelAnimationFrame(state.animFrameId);
-                switchScreen('screen-result');
-
-                if (typeof confetti === 'function') {
-                    confetti({ particleCount: 75, spread: 65, origin: { y: 0.6 } });
-                }
-
-                // Hantar salinan optimum ke Google Drive di latar belakang tanpa memperlahankan peranti
-                queueForGoogleDrive(canvas, filename);
-
-            }, 'image/jpeg', 0.96);
-        }
-
-        // 6. PENYIMPANAN PERANTI PELBAGAI FORMAT (JPG, PNG, PDF, WORD, POWERPOINT)
-        function updateExportFormatLabel() {
-            const fmtSelect = document.getElementById('export-format-select');
-            const fmt = fmtSelect ? fmtSelect.value : 'jpg';
-            const extMap = { jpg: 'JPG', png: 'PNG', pdf: 'PDF', doc: 'Word (.doc)', ppt: 'PowerPoint (.ppt)' };
-            const fileExtMap = { jpg: 'jpg', png: 'png', pdf: 'pdf', doc: 'doc', ppt: 'ppt' };
-
-            const btnLabel = document.getElementById('btn-download-label');
-            const fileDisplay = document.getElementById('result-filename-display');
-            if (btnLabel) {
-                btnLabel.textContent = (state.isIOS && fmt === 'jpg')
-                    ? 'Simpan ke Foto (JPG)'
-                    : `Muat Turun Hasil (${extMap[fmt] || 'JPG'})`;
-            }
-            if (fileDisplay && state.lastCapturedBaseName) {
-                fileDisplay.textContent = `${state.lastCapturedBaseName}.${fileExtMap[fmt] || 'jpg'}`;
-            }
-        }
-
-        function triggerBlobDownload(blob, downloadName) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = downloadName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 5000);
-        }
-
-        function generateSinglePagePDFBlob(jpegDataUrl, imgW, imgH) {
-            const base64Str = jpegDataUrl.split(',')[1];
-            const binaryStr = atob(base64Str);
-            const imgLen = binaryStr.length;
-            const imgBytes = new Uint8Array(imgLen);
-            for (let i = 0; i < imgLen; i++) imgBytes[i] = binaryStr.charCodeAt(i);
-
-            const isPotret = imgH >= imgW;
-            const pageW = isPotret ? 595 : 842;
-            const pageH = isPotret ? 842 : 595;
-            const scale = Math.min((pageW - 40) / imgW, (pageH - 40) / imgH);
-            const drawW = (imgW * scale).toFixed(2);
-            const drawH = (imgH * scale).toFixed(2);
-            const drawX = ((pageW - drawW) / 2).toFixed(2);
-            const drawY = ((pageH - drawH) / 2).toFixed(2);
-
-            const enc = new TextEncoder();
-            const chunks = [];
-            const offsets = [0];
-            let bytePos = 0;
-
-            const pushStr = (s) => {
-                const b = enc.encode(s);
-                chunks.push(b);
-                bytePos += b.length;
-            };
-            const pushBytes = (b) => {
-                chunks.push(b);
-                bytePos += b.length;
-            };
-
-            pushStr("%PDF-1.4\n");
-            offsets.push(bytePos);
-            pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
-            offsets.push(bytePos);
-            pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
-            offsets.push(bytePos);
-            pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
-            offsets.push(bytePos);
-            pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgLen} >>\nstream\n`);
-            pushBytes(imgBytes);
-            pushStr("\nendstream\nendobj\n");
-
-            const contentStream = `q\n${drawW} 0 0 ${drawH} ${drawX} ${drawY} cm\n/Im0 Do\nQ\n`;
-            offsets.push(bytePos);
-            pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
-
-            const xrefPos = bytePos;
-            pushStr(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
-            for (let i = 1; i < offsets.length; i++) {
-                pushStr(String(offsets[i]).padStart(10, '0') + " 00000 n \n");
-            }
-            pushStr(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
-
-            return new Blob(chunks, { type: 'application/pdf' });
-        }
-
-        async function downloadSelectedFormat() {
-            if (!state.lastCapturedBlob) return;
-            const fmtSelect = document.getElementById('export-format-select');
-            const fmt = fmtSelect ? fmtSelect.value : 'jpg';
-            const baseName = state.lastCapturedBaseName || 'SEGORA2026_hasil';
-
-            if (fmt === 'jpg') {
-                const file = new File([state.lastCapturedBlob], `${baseName}.jpg`, { type: 'image/jpeg' });
-                if (state.isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
-                    try {
-                        await navigator.share({
-                            files: [file],
-                            title: state.eventTitle || 'Photobooth Majlis Gemilang SEGORA'
-                        });
-                        return;
-                    } catch (err) {}
-                }
-                triggerBlobDownload(state.lastCapturedBlob, `${baseName}.jpg`);
-                showToast("Gambar JPG sedang dimuat turun!");
-            } 
-            else if (fmt === 'png') {
-                canvas.toBlob((pngBlob) => {
-                    triggerBlobDownload(pngBlob, `${baseName}.png`);
-                    showToast("Gambar PNG Ultra Jelas sedang dimuat turun!");
-                }, 'image/png');
-            } 
-            else if (fmt === 'pdf') {
-                const pdfBlob = generateSinglePagePDFBlob(state.lastCapturedJpgUrl, canvas.width, canvas.height);
-                triggerBlobDownload(pdfBlob, `${baseName}.pdf`);
-                showToast("Dokumen PDF sedia cetak sedang dimuat turun!");
-            } 
-            else if (fmt === 'doc') {
-                const isPotret = canvas.height >= canvas.width;
-                const imgMaxW = isPotret ? '540' : '760';
-                const wordHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-                    <head><meta charset='utf-8'><title>${state.eventTitle}</title></head>
-                    <body style="text-align:center; font-family: Arial, sans-serif; margin: 20px;">
-                        <h2 style="margin-bottom:4px;">${state.eventTitle}</h2>
-                        ${state.schoolName ? `<p style="margin-top:0; color:#475569; font-weight:bold;">${state.schoolName}</p>` : ''}
-                        <img src="${state.lastCapturedJpgUrl}" width="${imgMaxW}" style="max-width:100%; height:auto;" />
-                    </body></html>`;
-                const docBlob = new Blob(['\ufeff', wordHtml], { type: 'application/msword' });
-                triggerBlobDownload(docBlob, `${baseName}.doc`);
-                showToast("Fail Microsoft Word (.doc) sedang dimuat turun!");
-            } 
-            else if (fmt === 'ppt') {
-                const isPotret = canvas.height >= canvas.width;
-                const imgMaxW = isPotret ? '420' : '780';
-                const pptHtml = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:p='urn:schemas-microsoft-com:office:powerpoint' xmlns='http://www.w3.org/TR/REC-html40'>
-                    <head><meta charset='utf-8'><title>${state.eventTitle}</title></head>
-                    <body style="text-align:center; background:#0f172a; color:#fef08a; font-family: Arial, sans-serif; padding: 20px;">
-                        <h2 style="margin-bottom:6px;">${state.eventTitle}</h2>
-                        <img src="${state.lastCapturedJpgUrl}" width="${imgMaxW}" style="max-width:95%; height:auto;" />
-                    </body></html>`;
-                const pptBlob = new Blob(['\ufeff', pptHtml], { type: 'application/vnd.ms-powerpoint' });
-                triggerBlobDownload(pptBlob, `${baseName}.ppt`);
-                showToast("Slaid Microsoft PowerPoint (.ppt) sedang dimuat turun!");
-            }
-        }
-
-        // 6. PENYIMPANAN PERANTI (IPHONE SHARE SHEET & MUAT TURUN BIASA)
-        async function downloadOrSharePhoto() {
-            if (!state.lastCapturedBlob) return;
-            const file = new File([state.lastCapturedBlob], state.lastCapturedFilename, { type: 'image/jpeg' });
-
-            if (state.isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
-                try {
-                    await navigator.share({
-                        files: [file],
-                        title: 'Photobooth Majlis Gemilang SEGORA 2026'
-                    });
-                    return;
-                } catch (err) {
-                    console.log("Share dibatalkan atau gagal:", err);
-                }
-            }
-
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(state.lastCapturedBlob);
-            a.download = state.lastCapturedFilename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            showToast("Gambar Skrin Penuh UHD sedang dimuat turun!");
-        }
-
-        async function shareToWhatsApp() {
-            if (!state.lastCapturedBlob) return;
-            const file = new File([state.lastCapturedBlob], state.lastCapturedFilename, { type: 'image/jpeg' });
-            const shareText = `Kenangan ${state.eventTitle}, SK Randagong Ranau! ✨🏆 ${APP_CONFIG.EVENT_HASHTAG}`;
-
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                try {
-                    await navigator.share({
-                        files: [file],
-                        title: 'SK Randagong 2026',
-                        text: shareText
-                    });
-                    return;
-                } catch (e) {}
-            }
-            window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
-        }
-
-        // 7. BARISAN SIMPANAN LUAR TALIAN (INDEXEDDB) & GOOGLE DRIVE
-        const DB_NAME = 'SEGORA2026_OfflineQueue';
-        const STORE_NAME = 'pendingPhotos';
-
-        function openUploadDB() {
-            return new Promise((resolve, reject) => {
-                if (!window.indexedDB) return reject('IndexedDB tidak disokong');
-                const req = indexedDB.open(DB_NAME, 1);
-                req.onupgradeneeded = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains(STORE_NAME)) {
-                        db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
-                    }
-                };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
-            });
-        }
-
-        async function queueForGoogleDrive(sourceCanvas, filename) {
-            try {
-                // Cipta salinan ringan (maksimum 1280px) khusus untuk sandaran awan supaya 20+ pengguna serentak tidak jem
-                const maxCloudDim = 1280;
-                const scale = Math.min(1, maxCloudDim / Math.max(sourceCanvas.width, sourceCanvas.height));
-                const cloudCan = document.createElement('canvas');
-                cloudCan.width = Math.round(sourceCanvas.width * scale);
-                cloudCan.height = Math.round(sourceCanvas.height * scale);
-                cloudCan.getContext('2d').drawImage(sourceCanvas, 0, 0, cloudCan.width, cloudCan.height);
-
-                const base64Data = cloudCan.toDataURL('image/jpeg', 0.85).split(',')[1];
-                const db = await openUploadDB();
-                const tx = db.transaction(STORE_NAME, 'readwrite');
-                tx.objectStore(STORE_NAME).add({ filename, base64Data, timestamp: Date.now() });
-                tx.oncomplete = () => {
-                    // Lengahkan sedikit secara rawak (0.2s - 2.5s) bagi mengelakkan pertembungan trafik jika 20+ orang tekan serentak
-                    const randomJitter = 200 + Math.floor(Math.random() * 2300);
-                    setTimeout(processUploadQueue, randomJitter);
-                };
-            } catch (e) {
-                console.warn("Barisan awan dilangkau:", e);
-            }
-        }
-
-        async function processUploadQueue() {
-            if (state.isUploadingQueue) return;
-            const dot = document.getElementById('cloud-status-dot');
-            const text = document.getElementById('cloud-status-text');
-
-            if (!navigator.onLine) {
-                if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500";
-                if (text) text.textContent = "Tiada internet - Menunggu sambungan...";
-                return;
-            }
-
-            state.isUploadingQueue = true;
-            try {
-                const db = await openUploadDB();
-                const tx = db.transaction(STORE_NAME, 'readonly');
-                const store = tx.objectStore(STORE_NAME);
-                const allReq = store.getAll();
-
-                allReq.onsuccess = async () => {
-                    try {
-                        const items = allReq.result;
-                        if (items.length === 0) {
-                            if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-                            if (text) text.textContent = "Disimpan ke Drive ✓";
-                            state.isUploadingQueue = false;
-                            return;
-                        }
-
-                        if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
-                        if (text) text.textContent = `Menyimpan ke awan (${items.length})...`;
-
-                        for (const item of items) {
-                            try {
-                                const controller = new AbortController();
-                                const timeoutId = setTimeout(() => controller.abort(), 15000);
-                                const response = await fetch(APP_CONFIG.GOOGLE_SCRIPT_URL, {
-                                    method: 'POST',
-                                    signal: controller.signal,
-                                    body: JSON.stringify({
-                                        filename: item.filename,
-                                        mimeType: 'image/jpeg',
-                                        imageBase64: item.base64Data
-                                    })
-                                });
-                                clearTimeout(timeoutId);
-                                if (response.ok) {
-                                    const delTx = db.transaction(STORE_NAME, 'readwrite');
-                                    delTx.objectStore(STORE_NAME).delete(item.id);
-                                }
-                            } catch (err) {
-                                if (dot) dot.className = "w-2 h-2 rounded-full bg-red-500";
-                                if (text) text.textContent = "Ralat muat naik - Cuba sebentar lagi";
-                                state.isUploadingQueue = false;
-                                return;
-                            }
-                        }
-
-                        if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-                        if (text) text.textContent = "Disimpan ke Drive ✓";
-                    } finally {
-                        state.isUploadingQueue = false;
-                    }
-                };
-                allReq.onerror = () => {
-                    state.isUploadingQueue = false;
-                };
-            } catch (e) {
-                state.isUploadingQueue = false;
-            }
-        }
-
-        window.addEventListener('online', processUploadQueue);
-        window.addEventListener('offline', () => {
-            const dot = document.getElementById('cloud-status-dot');
-            const text = document.getElementById('cloud-status-text');
-            if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-500";
-            if (text) text.textContent = "Mod Luar Talian (Offline)";
-        });
-
-        // 8. PEMASANGAN APLIKASI (PWA) & NAVIGASI SKRIN
-        function setupPWAManifest() {
-            const hasLogo = !!(assets.logo && assets.logo.src);
-            const manifest = {
-                name: "Photobooth Majlis Gemilang SEGORA 2026",
-                short_name: "SEGORA 2026",
-                start_url: ".",
-                display: "standalone",
-                background_color: "#f8fafc",
-                theme_color: "#0f172a",
-                icons: hasLogo ? [{
-                    src: assets.logo.src,
-                    sizes: "192x192",
-                    type: "image/png"
-                }] : []
-            };
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-            document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
-        }
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            state.deferredInstallPrompt = e;
-            const installBtn = document.getElementById('btn-install-pwa');
-            if (installBtn) installBtn.classList.remove('hidden');
-        });
-
-        async function installPWA() {
-            if (!state.deferredInstallPrompt) return;
-            state.deferredInstallPrompt.prompt();
-            const { outcome } = await state.deferredInstallPrompt.userChoice;
-            if (outcome === 'accepted') {
-                const installBtn = document.getElementById('btn-install-pwa');
-                if (installBtn) installBtn.classList.add('hidden');
-            }
-            state.deferredInstallPrompt = null;
-        }
-
-        function switchScreen(screenId) {
-            ['screen-home', 'screen-camera', 'screen-result'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
-            });
-            document.getElementById(screenId).classList.remove('hidden');
-        }
-
-        function goHome() {
-            cancelAnimationFrame(state.animFrameId);
-            if (state.stream) {
-                state.stream.getTracks().forEach(t => t.stop());
-                state.stream = null;
-            }
-            switchScreen('screen-home');
-        }
-
-        function retakePhoto() {
-            switchScreen('screen-camera');
-            renderLoop();
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toast-box');
-            toast.textContent = msg;
-            toast.classList.remove('opacity-0');
-            clearTimeout(window.toastTimer);
-            window.toastTimer = setTimeout(() => toast.classList.add('opacity-0'), 3000);
-        }
-
-        // Permulaan Aplikasi
-        window.onload = () => {
-            initDefaultAssets();
-            setTheme(state.theme);
-            setFrameStyle(state.frameStyle);
-            const iosTip = document.getElementById('ios-install-tip');
-            if (state.isIOS && !window.navigator.standalone && iosTip) {
-                iosTip.classList.remove('hidden');
-            }
-            processUploadQueue();
-        };
-    </script>
-</body>
-</html>
+// ... existing code ... -->
